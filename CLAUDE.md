@@ -25,7 +25,7 @@ Run these in `web-ui`: `npm run dev`, `npm test`, `npm run test:screens`, `npm r
 - Nothing heavy, and nothing that runs in the background all the time.
 - Fill only the area above BYD's bottom buttons. Never cover them. No home button of our own.
 - Shifting from P to D opens split screen by itself, with our app on the left and BYD's navigation on the right. It does this once after each P, so a split the driver closes stays closed. There is no button for it. If it can't be done, our app stays as it is.
-- A soft chime of our own plays when the gear changes. Never use Tesla's recording: the repo is public.
+- A soft, low chime of our own plays when the gear changes, in Tesla's style: up for D, down for R, three steps down for P. Never use Tesla's recording: the repo is public.
 - The app must work in split screen beside BYD's navigation. Narrow windows (`narrow` in `web-ui/src/layout.ts`) have their own places for a few parts. Full screen stays as it is.
 - One battery gauge: the plain average of battery and fuel percent. No separate fuel gauge. No km normally: a tap on the battery shows the battery km and the fuel km for 5 seconds.
 - No CPU or memory readout on the screens. It was removed on purpose.

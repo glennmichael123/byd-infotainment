@@ -1,41 +1,48 @@
 import type { Gear } from './car/state.ts';
 import { car } from './car/stores.ts';
 
-/** Two soft notes each, in Hz: up for Drive, down for Reverse, and low and level for Park and Neutral. */
-const NOTES: Record<Gear, readonly [number, number]> = {
-  D: [587, 880],
-  R: [587, 440],
-  P: [440, 440],
-  N: [523, 523],
+/**
+ * Soft low notes in Hz, in the style of a Tesla: up for Drive, down for Reverse, and three steps down for
+ * Park. Made here from plain tones, never from a recording.
+ */
+const NOTES: Record<Gear, readonly number[]> = {
+  D: [196, 262],
+  R: [262, 196],
+  P: [262, 220, 175],
+  N: [196, 196],
 };
-const APART_S = 0.11;
-const LENGTH_S = 0.55;
-const LOUDNESS = 0.16;
+const APART_S = 0.2;
+const RISE_S = 0.035;
+const LENGTH_S = 0.34;
+const LOUDNESS = 0.4;
+/** Each note after the first is a little softer, so it settles. */
+const SOFTER = 0.8;
 /** The shifter passes other gears on its way, so wait until it rests. */
 const REST_MS = 150;
 
 /** Plans the chime from now on. Returns when it is over, in seconds. */
 export function planChime(audio: BaseAudioContext, gear: Gear) {
   const start = audio.currentTime + 0.02;
-  NOTES[gear].forEach((note, i) => {
+  const notes = NOTES[gear];
+  notes.forEach((note, i) => {
     const at = start + i * APART_S;
-    // A quiet octave above makes it sound like a bell and not like a beep.
-    for (const [times, loudness] of [
-      [1, LOUDNESS],
-      [2, LOUDNESS / 5],
+    // Almost a pure tone. The faint octave above keeps it audible on small speakers.
+    for (const [times, part] of [
+      [1, 1],
+      [2, 0.06],
     ] as const) {
       const tone = audio.createOscillator();
       const volume = audio.createGain();
       tone.frequency.value = note * times;
       volume.gain.setValueAtTime(0, at);
-      volume.gain.linearRampToValueAtTime(loudness, at + 0.012);
+      volume.gain.linearRampToValueAtTime(LOUDNESS * part * SOFTER ** i, at + RISE_S);
       volume.gain.exponentialRampToValueAtTime(0.0001, at + LENGTH_S);
       tone.connect(volume).connect(audio.destination);
       tone.start(at);
       tone.stop(at + LENGTH_S);
     }
   });
-  return start + APART_S + LENGTH_S;
+  return start + (notes.length - 1) * APART_S + LENGTH_S;
 }
 
 let audio: AudioContext | null = null;
