@@ -51,12 +51,20 @@ class CarTestActivity : Activity() {
                 }
             }
         }
+        val split = Button(this).apply {
+            this.text = "Try split screen"
+            setOnClickListener {
+                val asked = SplitScreen.open(this@CarTestActivity)
+                postDelayed({ this.text = "Split screen: $asked, ${if (isInMultiWindowMode) "it works" else "but the screen didn't split"}" }, 4000)
+            }
+        }
         setContentView(ScrollView(this).apply {
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(32, 32, 32, 32)
                 addView(again)
                 addView(music)
+                addView(split)
                 addView(this@CarTestActivity.text)
             })
         })
@@ -70,7 +78,7 @@ class CarTestActivity : Activity() {
     private fun check() {
         thread {
             val sdk = BydSdk(applicationContext)
-            val report = (facts() + "" + permissions() + "" + PROBES.map { it.ask(sdk) } + "" + laneLines(sdk) + "" + players()).joinToString("\n")
+            val report = (facts() + "" + permissions() + "" + PROBES.map { it.ask(sdk) } + "" + laneLines(sdk) + "" + players() + "" + maps()).joinToString("\n")
             val file = File(getExternalFilesDir(null), "car-test.txt").apply { writeText(report) }
             runOnUiThread { text.text = "$report\n\nSaved in ${file.path}" }
         }
@@ -117,6 +125,15 @@ class CarTestActivity : Activity() {
     } catch (_: SecurityException) {
         listOf("Music: access isn't allowed yet")
     }
+
+    /** Every app that could be the car's navigation, to find the right one for split screen. */
+    private fun maps() = packageManager
+        .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+        .map { it.activityInfo.packageName to it.loadLabel(packageManager).toString() }
+        .filter { (name, label) -> listOf("map", "nav", "waze").any { it in "$name $label".lowercase() } }
+        .map { (name, label) -> "Navigation app: $label ($name)" }
+        .ifEmpty { listOf("Navigation app: none found") } +
+        "Split screen would open: ${SplitScreen.mapApp(this)?.component?.packageName ?: "nothing"}"
 
     /**
      * Whether this car has entries for the lane lines the front camera sees, and whether we may read them.

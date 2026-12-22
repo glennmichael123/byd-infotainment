@@ -30,7 +30,7 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        car = CarReader(this) { json -> runOnUiThread { toPage(json) } }
+        car = CarReader(this, { runOnUiThread { if (visible) SplitScreen.open(this) } }) { json -> runOnUiThread { toPage(json) } }
         music = Music(this, ::toPage)
         car.night = isNight(resources.configuration)
 
@@ -43,6 +43,8 @@ class MainActivity : Activity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.blockNetworkLoads = true
+            // For the chime when the gear changes.
+            settings.mediaPlaybackRequiresUserGesture = false
             // The car's text size setting would push things out of place.
             settings.textZoom = 100
             addJavascriptInterface(FromPage(), "CockpitApp")

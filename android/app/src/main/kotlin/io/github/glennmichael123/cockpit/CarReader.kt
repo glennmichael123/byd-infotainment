@@ -12,7 +12,7 @@ import org.json.JSONObject
  *
  * What BYD's numbers mean comes from other projects and is not yet confirmed on this car (issue 59).
  */
-class CarReader(context: Context, private val send: (String) -> Unit) {
+class CarReader(context: Context, private val onDrive: () -> Unit, private val send: (String) -> Unit) {
     private val sdk = BydSdk(context.applicationContext)
     private val values = HashMap<String, JSONObject>()
     private var thread: HandlerThread? = null
@@ -23,6 +23,9 @@ class CarReader(context: Context, private val send: (String) -> Unit) {
 
     @Volatile var parked = false
         private set
+
+    /** P was seen, and D not yet since. */
+    private var leaving = false
 
     fun start() {
         if (thread != null) return
@@ -45,6 +48,7 @@ class CarReader(context: Context, private val send: (String) -> Unit) {
         handler = null
         nextSlow = 0
         parked = false
+        leaving = false
     }
 
     private fun step() {
@@ -56,6 +60,12 @@ class CarReader(context: Context, private val send: (String) -> Unit) {
         keep("locked", ::locked)
         keep("night") { night }
         parked = values["gear"]?.let { it.get("value") == "P" && age(it) < 1000 } ?: false
+        if (parked) leaving = true
+        else if (leaving && values["gear"]?.get("value") == "D") {
+            // Once after each P, so a turn with R and D in it doesn't do it again.
+            leaving = false
+            onDrive()
+        }
         // Only shown while parked, so only asked for then.
         if (parked) {
             keep("windowsOpen", ::windowsOpen)

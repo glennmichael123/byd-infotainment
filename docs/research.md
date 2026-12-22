@@ -177,6 +177,15 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 - The manual says they stop above 10 km/h, and also after D has been engaged for more than 10 seconds. After that, "no warning" may only mean the sensors are off.
 - How many sensors this car has is not confirmed. Count them on the bumpers. Press reports about newer Philippine variants don't apply to this car.
 
+## Split screen
+
+The app opens split screen by itself when the driver shifts from P to D (decided 23 December 2026).
+
+- Tried in the Android 15 emulator with a made-up gearbox and a stand-in navigation app: it splits, our app doesn't start again, and a split the driver closed stays closed until the next P.
+- The car probably has Android 10, which has no official way. `ActivityOptions.setLaunchWindowingMode` isn't documented, but [Google's list](https://dl.google.com/developers/android/qt/non-sdk/hiddenapi-flags.csv) lets apps use it there, and Android 10's own code asks for no permission. [byd-split-launcher](https://github.com/homeo26/byd-split-launcher) does it on an Android 9 BYD. Not yet tried on Android 10 or on this car.
+- The name of BYD's navigation app here isn't known. Other cars have `com.byd.launchermap`, `com.byd.automap` or `com.byd.naviauto`. The car test lists what is installed.
+- Whether the gear chime is heard over the car's music isn't known.
+
 ## Decisions already made
 
 - Five screens: driving by day, driving by night, signalling, slow parking and parked. No blind spots in the first version (decided 22 December 2026). No map, dashcam, sentry mode, car controls or separate reverse screen.

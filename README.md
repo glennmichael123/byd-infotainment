@@ -61,7 +61,7 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 ./gradlew assembleDebug
 ```
 
-The app file is then `android/app/build/outputs/apk/debug/app-debug.apk`. It installs two icons. **Cockpit** is the app. **Cockpit car test** asks the car for each value once and shows what works, what is refused and what is missing. Use it parked.
+The app file is then `android/app/build/outputs/apk/debug/app-debug.apk`. It installs two icons. **Cockpit** is the app. **Cockpit car test** has a button to try split screen, asks the car for each value once and shows what works, what is refused and what is missing. Use it parked.
 
 ## How the parts fit together
 

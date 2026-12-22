@@ -72,7 +72,7 @@ const total = lookIds.length;
 // anywhere between the three views, so look from a grid of places between them.
 const WIDTH = 1920;
 const HEIGHT = 1080;
-const STEPS = 6;
+const STEPS = 9;
 const front = new Uint32Array(total);
 const back = new Uint32Array(total);
 const depth = new Float32Array(WIDTH * HEIGHT);

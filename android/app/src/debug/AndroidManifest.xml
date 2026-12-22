@@ -11,6 +11,7 @@
             android:name=".CarTestActivity"
             android:exported="true"
             android:label="Cockpit car test"
+            android:launchMode="singleTop"
             android:theme="@android:style/Theme.Material.Light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

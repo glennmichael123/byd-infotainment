@@ -77,10 +77,10 @@ export function TyreCard() {
 
 /** From each wheel to the top middle of its label, so labels never cover the car. */
 const LABEL_OFFSET: Record<Tyre, [number, number]> = {
-  fl: [272, -270],
-  fr: [155, 69],
-  rl: [-232, -6],
-  rr: [9, 119],
+  fl: [60, 112],
+  fr: [-240, 10],
+  rl: [150, 60],
+  rr: [420, -190],
 };
 const LABELS = TYRES.map((tyre) => {
   const wheel = project(WHEELS[tyre], VIEWS.parked);

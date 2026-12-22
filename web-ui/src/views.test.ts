@@ -25,7 +25,7 @@ describe('camera views', () => {
     const near = (a: readonly number[], b: number[]) => a.forEach((n, i) => expect(n).toBeCloseTo(b[i]!));
     near(cameraPosition(VIEWS.road), [0, 7.8, -17.2]);
     near(cameraPosition(VIEWS.above), [0, 13.6, -7.4]);
-    near(cameraPosition(VIEWS.parked), [-6.2, 3.6, -8.2]);
+    near(cameraPosition(VIEWS.parked), [6.2, 2.9, 8.2]);
   });
 
   it.each(['road', 'above', 'parked'] as const)('places labels where three.js draws, from %s', (view) => {

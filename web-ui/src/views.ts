@@ -31,7 +31,8 @@ export const VIEWS: Record<View, Pose> = {
   // The owner's choice: a bit further away than in the mockup.
   road: pose([0, 7.8, -17.2], [0, 0.2, 5.2], 25.2, 34),
   above: pose([0, 13.6, -7.4], [0, 0, 0.15], 25, 30),
-  parked: pose([-6.2, 3.6, -8.2], [0, 0.55, 0], 27, 50, 80),
+  // From the front, with the driver's side showing, like the owner's photo.
+  parked: pose([6.2, 2.9, 8.2], [0, 0.55, 0], 27, 22, 80),
 };
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
