@@ -1,16 +1,16 @@
 # BYD infotainment cockpit
 
-A simple 3D cockpit app for a BYD Sealion 6 DM-i. The five screens in `web-ui` are built and run in a browser with a simulator. The Android app is not started.
+A simple 3D cockpit app for a BYD Sealion 6 DM-i. The five screens in `web-ui` are built and run in a browser with a simulator. The Kotlin app in `android` shows them and reads the car through BYD's SDK by reflection. It has not been tried in the car.
 
 ## Where to start
 
 1. Read [issue 1, the build plan](https://github.com/glennmichael123/byd-infotainment/issues/1). It lists every issue in order.
 2. Work through the issues in that order. Before starting one, check that everything under its "Needs first" line is done.
-3. On the Mac, stay with issues labelled `works on Mac`. The Android app is not run there. Issues labelled `needs the car` can only be finished in the car.
+3. On the Mac, stay with issues labelled `works on Mac`. The Android app can be looked at there in the `byd-cockpit` emulator, but without car data. Issues labelled `needs the car` can only be finished in the car.
 4. Read [docs/research.md](docs/research.md) before touching car data, cameras or blind spots. It says what is known and what is only a guess.
 5. The mockup in [design/mockup](design/mockup) is the approved look. Match it, except the paint: the mockup is white and the app is Harbour Grey. The README says how to run it.
 
-Don't start the Android app until issue 2 is answered in the car. It decides whether the app can be installed at all.
+The owner chose to start the Android app before issue 2 was answered (22 December 2026). Issue 2 still decides whether the app can be installed in the car.
 
 ## Commands
 

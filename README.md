@@ -39,14 +39,35 @@ The bar under the screen is the made-up car. It is only there while developing.
 - **Brake pedal** presses the brake. At a standstill the gear strip appears, and the P, R, N and D buttons move the small car on it.
 - **More controls** changes every value, or makes it unknown. It also shows what the drawing costs.
 
+## The Android app
+
+A small Kotlin app in `android` that shows the built screens. It has no internet permission. On a Mac it needs Java 17 and Google's Android tools:
+
+```sh
+brew install openjdk@17 android-commandlinetools
+sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+```
+
+Build the screens first, then the app:
+
+```sh
+(cd web-ui && npm run build)
+cd android
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+./gradlew assembleDebug
+```
+
+The app file is then `android/app/build/outputs/apk/debug/app-debug.apk`. It installs two icons. **Cockpit** is the app. **Cockpit car test** asks the car for each value once and shows what works, what is refused and what is missing. Use it parked.
+
 ## How the parts fit together
 
 ```text
 the car  ->  small Android app  ->  web screens
-             (not built yet)        web-ui
+             android                web-ui
 ```
 
-The Android app will read the car and send messages. The screens check every message in `src/car`, choose what to show in `src/screen.ts` and move it in `src/motion.ts`. The simulator sends the same messages, so the screens can't tell the difference.
+The Android app reads the car through BYD's own SDK and sends messages. The SDK is part of the car's system and isn't published, so the app looks for it by name while running. Away from the car every value is unknown. The screens check every message in `src/car`, choose what to show in `src/screen.ts` and move it in `src/motion.ts`. The simulator sends the same messages, so the screens can't tell the difference.
 
 To stay light, the 3D car is drawn once and kept as a picture. Only the road is redrawn while driving, at most 30 times a second, and nothing is drawn when nothing moves.
 

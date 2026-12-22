@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#E9EDF0</color>
+
+    <!-- Hides the bar at the top only. BYD's buttons at the bottom always stay. -->
+    <style name="Cockpit" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@color/ground</item>
+    </style>
+</resources>

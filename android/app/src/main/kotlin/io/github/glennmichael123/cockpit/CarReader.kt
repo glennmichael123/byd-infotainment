@@ -1,0 +1,148 @@
+package io.github.glennmichael123.cockpit
+
+import android.content.Context
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.SystemClock
+import org.json.JSONObject
+
+/**
+ * Reads the car while the app is on screen, and hands over messages for the web screens. The shape is
+ * CarState in web-ui/src/car/state.ts. A value the car doesn't give is left out, which means unknown.
+ *
+ * What BYD's numbers mean comes from other projects and is not yet confirmed on this car (issue 59).
+ */
+class CarReader(context: Context, private val send: (String) -> Unit) {
+    private val sdk = BydSdk(context.applicationContext)
+    private val values = HashMap<String, JSONObject>()
+    private var thread: HandlerThread? = null
+    private var handler: Handler? = null
+    private var nextSlow = 0L
+
+    @Volatile var night: Boolean? = null
+
+    @Volatile var parked = false
+        private set
+
+    fun start() {
+        if (thread != null) return
+        val thread = HandlerThread("car").also { it.start() }
+        val handler = Handler(thread.looper)
+        this.thread = thread
+        this.handler = handler
+        handler.post(object : Runnable {
+            override fun run() {
+                step()
+                handler.postDelayed(this, FAST_MS)
+            }
+        })
+    }
+
+    fun stop() {
+        handler?.removeCallbacksAndMessages(null)
+        thread?.quitSafely()
+        thread = null
+        handler = null
+        nextSlow = 0
+        parked = false
+    }
+
+    private fun step() {
+        keep("gear", ::gear)
+        keep("speedKmh") { number(0.0..300.0, SPEED, "getCurrentSpeed") }
+        keep("brake") { number(0.0..100.0, SPEED, "getBrakeDeepness")?.let { it > 0 } }
+        keep("signal", ::signal)
+        keep("parking", ::parking)
+        keep("night") { night }
+        parked = values["gear"]?.let { it.get("value") == "P" && age(it) < 1000 } ?: false
+
+        if (SystemClock.elapsedRealtime() >= nextSlow) {
+            nextSlow = SystemClock.elapsedRealtime() + SLOW_MS
+            keep("batteryPercent") { number(0.0..100.0, STATISTIC, "getElecPercentageValue") }
+            keep("fuelPercent") { number(0.0..100.0, STATISTIC, "getFuelPercentageValue") }
+            // 1000 and 1023 mean "no answer".
+            keep("electricRangeKm") { number(0.0..999.0, STATISTIC, "getElecDrivingRangeValue") }
+            keep("fuelRangeKm") { number(0.0..2000.0, STATISTIC, "getFuelDrivingRangeValue") }
+            keep("tyresPsi", ::tyres)
+        }
+
+        val state = JSONObject(values as Map<*, *>).put("speedFromGps", false)
+        send(JSONObject().put("type", "car").put("now", SystemClock.elapsedRealtime()).put("state", state).toString())
+    }
+
+    /**
+     * Stores a value with the time it was read. If the car answers with something that makes no sense, it
+     * becomes unknown at once. If the car doesn't answer, the old value stays and the screens let it expire.
+     */
+    private fun keep(name: String, read: () -> Any?) {
+        val value = try {
+            read()
+        } catch (_: Throwable) {
+            return
+        }
+        if (value == null) values.remove(name)
+        else values[name] = JSONObject().put("value", value).put("at", SystemClock.elapsedRealtime())
+    }
+
+    private fun age(value: JSONObject) = SystemClock.elapsedRealtime() - value.getLong("at")
+
+    private fun number(valid: ClosedFloatingPointRange<Double>, device: String, method: String, vararg args: Int) =
+        sdk.read(device, method, *args).takeIf { it in valid }
+
+    private fun code(device: String, method: String, vararg args: Int) = sdk.read(device, method, *args).toInt()
+
+    private fun gear(): String? {
+        val auto = try {
+            GEARS[code(GEARBOX, "getGearboxAutoModeType")]
+        } catch (_: Throwable) {
+            null
+        }
+        return auto ?: CURRENT_GEARS[code(GEARBOX, "getCurrentGear")]
+    }
+
+    private fun signal() = when (code(LIGHT, "getTurnLightFlashState")) {
+        1 -> "off"
+        2, 3 -> "left"
+        4, 5 -> "right"
+        6, 7, 8, 9 -> "hazard"
+        else -> null
+    }
+
+    private fun parking() = JSONObject().apply {
+        CORNERS.forEach { (corner, area) ->
+            val near = when (code(RADAR, "getRadarProbeState", area)) {
+                1 -> "clear"
+                // 2 is BYD's green: something is there, but further away.
+                2, 3 -> "close"
+                4 -> "veryClose"
+                else -> "unknown"
+            }
+            put(corner, near)
+        }
+    }
+
+    /** BYD is thought to give kPa. Anything that can't be a tyre in kPa is unknown, not converted. */
+    private fun tyres() = JSONObject().apply {
+        TYRES.forEach { (tyre, area) ->
+            put(tyre, number(100.0..450.0, TYRE, "getTyrePressureValue", area)?.let { it / KPA_PER_PSI } ?: JSONObject.NULL)
+        }
+    }
+
+    private companion object {
+        const val FAST_MS = 150L
+        const val SLOW_MS = 5000L
+        const val KPA_PER_PSI = 6.895
+
+        const val SPEED = "speed.BYDAutoSpeedDevice"
+        const val GEARBOX = "gearbox.BYDAutoGearboxDevice"
+        const val STATISTIC = "statistic.BYDAutoStatisticDevice"
+        const val LIGHT = "light.BYDAutoLightDevice"
+        const val RADAR = "radar.BYDAutoRadarDevice"
+        const val TYRE = "tyre.BYDAutoTyreDevice"
+
+        val GEARS = mapOf(1 to "P", 2 to "R", 3 to "N", 4 to "D")
+        val CURRENT_GEARS = mapOf(3 to "P", 1 to "R", 0 to "N", 2 to "D")
+        val CORNERS = mapOf("frontLeft" to 1, "frontRight" to 2, "rearLeft" to 3, "rearRight" to 4)
+        val TYRES = mapOf("fl" to 1, "fr" to 2, "rl" to 3, "rr" to 4)
+    }
+}
