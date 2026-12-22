@@ -14,6 +14,10 @@
     <uses-permission android:name="android.permission.BYDAUTO_LIGHT_COMMON" />
     <uses-permission android:name="android.permission.BYDAUTO_RADAR_GET" />
     <uses-permission android:name="android.permission.BYDAUTO_RADAR_COMMON" />
+    <uses-permission android:name="android.permission.BYDAUTO_DOOR_LOCK_GET" />
+    <uses-permission android:name="android.permission.BYDAUTO_DOOR_LOCK_COMMON" />
+    <uses-permission android:name="android.permission.BYDAUTO_BODYWORK_GET" />
+    <uses-permission android:name="android.permission.BYDAUTO_BODYWORK_COMMON" />
 
     <application
         android:allowBackup="false"

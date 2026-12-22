@@ -1,4 +1,4 @@
-import { CORNERS, TYRES, type CarState, type Message, type Reading } from './state.ts';
+import { CORNERS, TYRES, type CarState, type Corner, type Message, type Reading } from './state.ts';
 
 type Fields = Record<string, unknown>;
 /** Gives back the value if it is valid, or undefined if it isn't. */
@@ -45,6 +45,8 @@ function carState(v: Fields, now: number): CarState {
     tyresPsi: reading(v.tyresPsi, now, each<'fl' | 'fr' | 'rl' | 'rr', number | null>(TYRES, psi, null)),
     signal: reading(v.signal, now, oneOf('off', 'left', 'right', 'hazard')),
     parking: reading(v.parking, now, each(CORNERS, oneOf('clear', 'close', 'veryClose', 'unknown'), 'unknown')),
+    locked: reading(v.locked, now, each<Corner, boolean | null>(CORNERS, bool, null)),
+    windowsOpen: reading(v.windowsOpen, now, each<Corner, boolean | null>(CORNERS, bool, null)),
     night: reading(v.night, now, bool),
     brake: reading(v.brake, now, bool),
   };

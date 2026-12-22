@@ -53,8 +53,11 @@ class CarReader(context: Context, private val send: (String) -> Unit) {
         keep("brake") { number(0.0..100.0, SPEED, "getBrakeDeepness")?.let { it > 0 } }
         keep("signal", ::signal)
         keep("parking", ::parking)
+        keep("locked", ::locked)
         keep("night") { night }
         parked = values["gear"]?.let { it.get("value") == "P" && age(it) < 1000 } ?: false
+        // Only shown while parked, so only asked for then.
+        if (parked) keep("windowsOpen", ::windowsOpen)
 
         if (SystemClock.elapsedRealtime() >= nextSlow) {
             nextSlow = SystemClock.elapsedRealtime() + SLOW_MS
@@ -121,6 +124,33 @@ class CarReader(context: Context, private val send: (String) -> Unit) {
         }
     }
 
+    /** Each door: 1 is unlocked and 2 is locked. Anything else is unknown, never locked. */
+    private fun locked() = JSONObject().apply {
+        DOORS.forEach { (corner, area) ->
+            val locked: Any = when (code(DOOR_LOCK, "getDoorLockStatus", area)) {
+                1 -> false
+                2 -> true
+                else -> JSONObject.NULL
+            }
+            put(corner, locked)
+        }
+    }
+
+    /**
+     * Each window. BYD's names say 1 is fully open, 4 half open, 5 open a crack and 2 closed. Anything else,
+     * such as 0 or stopped on the way, is unknown until the car test shows what this car really answers.
+     */
+    private fun windowsOpen() = JSONObject().apply {
+        CORNERS.forEach { (corner, area) ->
+            val open: Any = when (code(BODYWORK, "getWindowState", area)) {
+                1, 4, 5 -> true
+                2 -> false
+                else -> JSONObject.NULL
+            }
+            put(corner, open)
+        }
+    }
+
     /** BYD is thought to give kPa. Anything that can't be a tyre in kPa is unknown, not converted. */
     private fun tyres() = JSONObject().apply {
         TYRES.forEach { (tyre, area) ->
@@ -138,11 +168,15 @@ class CarReader(context: Context, private val send: (String) -> Unit) {
         const val STATISTIC = "statistic.BYDAutoStatisticDevice"
         const val LIGHT = "light.BYDAutoLightDevice"
         const val RADAR = "radar.BYDAutoRadarDevice"
+        const val BODYWORK = "bodywork.BYDAutoBodyworkDevice"
+        const val DOOR_LOCK = "doorlock.BYDAutoDoorLockDevice"
         const val TYRE = "tyre.BYDAutoTyreDevice"
 
         val GEARS = mapOf(1 to "P", 2 to "R", 3 to "N", 4 to "D")
         val CURRENT_GEARS = mapOf(3 to "P", 1 to "R", 0 to "N", 2 to "D")
         val CORNERS = mapOf("frontLeft" to 1, "frontRight" to 2, "rearLeft" to 3, "rearRight" to 4)
+        // Not the same order as the parking sensors.
+        val DOORS = mapOf("frontLeft" to 1, "rearLeft" to 2, "frontRight" to 3, "rearRight" to 4)
         val TYRES = mapOf("fl" to 1, "fr" to 2, "rl" to 3, "rr" to 4)
     }
 }

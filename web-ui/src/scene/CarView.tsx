@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { NeutralToneMapping } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { car } from '../car/stores.ts';
-import { blinkOn, motion, onFrame } from '../cockpit.ts';
+import { blinkOn, motion, onFrame, screen } from '../cockpit.ts';
 import carUrl from './car.glb?url';
 import { Guard } from './Guard.tsx';
 import { LEVELS, Quality } from './quality.ts';
@@ -38,7 +38,12 @@ function Scene({ smooth }: { smooth: boolean }) {
   // A priority above 0 hands the drawing over to us.
   useFrame(() => {
     const signal = blinkOn.get() ? car.get().signal?.value : 'off';
-    stage.current?.draw(motion, signal === 'left' || signal === 'hazard', signal === 'right' || signal === 'hazard');
+    stage.current?.draw(
+      motion,
+      signal === 'left' || signal === 'hazard',
+      signal === 'right' || signal === 'hazard',
+      screen.get().openWindows,
+    );
   }, 1);
   return null;
 }

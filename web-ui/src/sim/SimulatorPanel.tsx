@@ -7,6 +7,7 @@ import {
   change,
   choose,
   GEARS,
+  LOCKS,
   playing,
   PRESET_NAMES,
   PRESETS,
@@ -14,6 +15,7 @@ import {
   sim,
   startSimulator,
   TRACK,
+  WINDOWS,
 } from './simulator.ts';
 import { Pedals } from './Pedals.tsx';
 import { ShiftBySliding } from './ShiftBySliding.tsx';
@@ -86,6 +88,8 @@ const MUSIC = {
   none: { access: true, track: null },
   'not allowed': { access: false },
 } as const;
+const DOORS = Object.keys(LOCKS) as (keyof typeof LOCKS)[];
+const OPENINGS = Object.keys(WINDOWS) as (keyof typeof WINDOWS)[];
 const SIGNALS: Signal[] = ['off', 'left', 'right', 'hazard'];
 const NEAR: Near[] = ['clear', 'close', 'veryClose', 'unknown'];
 
@@ -184,6 +188,18 @@ export default function SimulatorPanel() {
               value={s.brake === null ? null : s.brake ? 'pressed' : 'released'}
               options={['pressed', 'released']}
               onChange={(v) => change({ brake: v === null ? null : v === 'pressed' })}
+            />
+            <Choice
+              label="Doors"
+              value={DOORS.find((k) => LOCKS[k] === s.locked) ?? null}
+              options={DOORS}
+              onChange={(v) => change({ locked: v && LOCKS[v] })}
+            />
+            <Choice
+              label="Windows"
+              value={OPENINGS.find((k) => WINDOWS[k] === s.windowsOpen) ?? null}
+              options={OPENINGS}
+              onChange={(v) => change({ windowsOpen: v && WINDOWS[v] })}
             />
             <Choice label="Signal" value={s.signal} options={SIGNALS} onChange={(signal) => change({ signal })} />
             <Choice

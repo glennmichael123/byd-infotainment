@@ -22,6 +22,8 @@ describe('car messages', () => {
       signal: at('left'),
       parking: at({ frontLeft: 'close', frontRight: 'veryClose', rearLeft: 'clear', rearRight: 'unknown' }),
       night: at(true),
+      locked: at({ frontLeft: false, frontRight: true, rearLeft: null, rearRight: true }),
+      windowsOpen: at({ frontLeft: true, frontRight: false, rearLeft: null, rearRight: false }),
       brake: at(false),
     };
     expect(car(state)).toEqual(state);

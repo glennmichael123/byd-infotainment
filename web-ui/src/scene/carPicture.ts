@@ -19,7 +19,9 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { CORNERS, type Corner } from '../car/state.ts';
 import { DESIGN } from '../layout.ts';
+import { litWindows } from './litWindows.ts';
 import { createMaterials } from './materials.ts';
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -48,6 +50,7 @@ export class CarPicture {
   private readonly scene = new Scene();
   private readonly materials = createMaterials();
   private readonly lamps: { left: Mesh[]; right: Mesh[] } = { left: [], right: [] };
+  private readonly windows: Record<Corner, Mesh>;
   private readonly key = new DirectionalLight(0xffffff);
   private readonly fill = new DirectionalLight(0xc6daee);
   private readonly corners: Vector3[] = [];
@@ -85,6 +88,7 @@ export class CarPicture {
       if (name === 'lampR') this.lamps.right.push(o);
     });
     this.scene.updateMatrixWorld(true);
+    this.windows = litWindows(this.glass(car), this.materials.window);
     const { min, max } = new Box3().setFromObject(car);
     for (const x of [min.x, max.x])
       for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) this.corners.push(new Vector3(x, y, z));
@@ -133,6 +137,15 @@ void main() {
     this.quad.renderOrder = 100;
   }
 
+  private glass(car: Object3D) {
+    let glass: Mesh | undefined;
+    car.traverse((o) => {
+      if (o instanceof Mesh && o.material === this.materials.byName.glass) glass = o;
+    });
+    if (!glass) throw new Error('car.glb has no glass');
+    return glass;
+  }
+
   private makeTarget(width: number, height: number, samples: number) {
     return new WebGLRenderTarget(width, height, {
       samples,
@@ -151,7 +164,15 @@ void main() {
   }
 
   /** Draws the car again. `camera` must already stand in its place. */
-  draw(renderer: WebGLRenderer, camera: PerspectiveCamera, frame: Frame, night: number, left: boolean, right: boolean) {
+  draw(
+    renderer: WebGLRenderer,
+    camera: PerspectiveCamera,
+    frame: Frame,
+    night: number,
+    left: boolean,
+    right: boolean,
+    openWindows: readonly Corner[],
+  ) {
     const { width, height, view } = frame;
     let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const corner of this.corners) {
@@ -182,6 +203,7 @@ void main() {
     this.key.intensity = mix(1.35, 0.9, night);
     this.fill.intensity = mix(0.45, 0.6, night);
     this.materials.tail.emissiveIntensity = mix(0.7, 1.1, night);
+    for (const corner of CORNERS) this.windows[corner].visible = openWindows.includes(corner);
     for (const lamp of this.lamps.left) lamp.material = left ? this.materials.lit : this.materials.tail;
     for (const lamp of this.lamps.right) lamp.material = right ? this.materials.lit : this.materials.tail;
 
@@ -224,7 +246,8 @@ void main() {
     this.environment.dispose();
     this.quad.geometry.dispose();
     this.quad.material.dispose();
-    const { byName, other, lit } = this.materials;
-    for (const material of new Set([...Object.values(byName), other, lit])) material.dispose();
+    for (const corner of CORNERS) this.windows[corner].geometry.dispose();
+    const { byName, other, lit, window } = this.materials;
+    for (const material of new Set([...Object.values(byName), other, lit, window])) material.dispose();
   }
 }

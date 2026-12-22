@@ -4,11 +4,19 @@ export type View = 'road' | 'above' | 'parked';
 export type Level = 'close' | 'veryClose';
 export type Warnings = Readonly<Partial<Record<Corner, Level>>>;
 
+export type Lock = 'locked' | 'unlocked' | 'unknown';
+
 export interface Screen {
   view: View;
   warnings: Warnings;
   /** Shown when some or all corners are unknown, so silence is never taken for "clear". */
   notice: string | null;
+  /** The padlock beside the clock, on every screen. */
+  lock: Lock;
+  /** Windows that are surely open, which light up. Only while parked. */
+  openWindows: readonly Corner[];
+  /** The same in words, because the left side is out of sight. null = all closed, or not parked. */
+  windows: string | null;
 }
 
 /** Below this the car is shown from above. It goes back to the road only above the second. */
@@ -35,10 +43,33 @@ function chooseView(car: CarState, current: View | null): View {
   return current === 'above' && speed <= ROAD_KMH ? 'above' : 'road';
 }
 
+/** Locked only when every door says so, and unlocked as soon as one does. */
+function lockState(car: CarState): Lock {
+  const doors = CORNERS.map((corner) => car.locked?.value[corner] ?? null);
+  if (doors.includes(false)) return 'unlocked';
+  return doors.includes(null) ? 'unknown' : 'locked';
+}
+
+function windowState(car: CarState): Pick<Screen, 'openWindows' | 'windows'> {
+  const states = car.windowsOpen?.value;
+  const openWindows = CORNERS.filter((corner) => states?.[corner] === true);
+  const unsure = CORNERS.some((corner) => typeof states?.[corner] !== 'boolean');
+  const names = openWindows.map((corner) => CORNER_NAMES[corner]).join(', ');
+  let windows: string | null = null;
+  if (openWindows.length === CORNERS.length) windows = 'All windows open';
+  else if (names)
+    windows = `Open window${openWindows.length > 1 ? 's' : ''}: ${names}${unsure ? ' (others unknown)' : ''}`;
+  else if (unsure) windows = 'Window status unknown';
+  return { openWindows, windows };
+}
+
 /** The car data and the view showing now go in, and what to show comes out. */
 export function chooseScreen(car: CarState, current: View | null): Screen {
   const view = chooseView(car, current);
-  if (view !== 'above') return { view, warnings: {}, notice: null };
+  const lock = lockState(car);
+  if (view === 'parked') return { view, warnings: {}, notice: null, lock, ...windowState(car) };
+  const notParked = { lock, openWindows: [], windows: null };
+  if (view !== 'above') return { view, warnings: {}, notice: null, ...notParked };
 
   const corners: Partial<Record<Corner, Near>> = car.parking?.value ?? {};
   const warnings: Partial<Record<Corner, Level>> = {};
@@ -54,7 +85,7 @@ export function chooseScreen(car: CarState, current: View | null): Screen {
       : unknown > 0
         ? 'Some parking sensors unavailable'
         : null;
-  return { view, warnings, notice };
+  return { view, warnings, notice, ...notParked };
 }
 
 /** The gear strip shows at this speed or lower. */

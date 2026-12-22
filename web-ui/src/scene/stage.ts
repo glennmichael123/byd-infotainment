@@ -1,4 +1,5 @@
 import { PerspectiveCamera, type Object3D, type WebGLRenderer } from 'three';
+import type { Corner } from '../car/state.ts';
 import type { Motion } from '../motion.ts';
 import { DESIGN, fit } from '../layout.ts';
 import { cameraPosition, type Pose } from '../views.ts';
@@ -17,6 +18,7 @@ export class Stage {
   private night = -1;
   private left = false;
   private right = false;
+  private openWindows = '';
   private stale = true;
 
   constructor(
@@ -34,7 +36,7 @@ export class Stage {
   }
 
   /** While driving steadily this creates nothing new, so there is nothing to clean up. */
-  draw(motion: Motion, left: boolean, right: boolean) {
+  draw(motion: Motion, left: boolean, right: boolean, openWindows: readonly Corner[]) {
     const started = performance.now();
     const { renderer, frame, camera } = this;
     renderer.info.reset();
@@ -48,12 +50,20 @@ export class Stage {
       this.aim(motion.pose);
       this.stale = true;
     }
-    if (this.stale || motion.night !== this.night || left !== this.left || right !== this.right) {
+    const open = openWindows.join();
+    if (
+      this.stale ||
+      motion.night !== this.night ||
+      left !== this.left ||
+      right !== this.right ||
+      open !== this.openWindows
+    ) {
       this.stale = false;
       this.night = motion.night;
       this.left = left;
       this.right = right;
-      this.car.draw(renderer, camera, frame, motion.night, left, right);
+      this.openWindows = open;
+      this.car.draw(renderer, camera, frame, motion.night, left, right, openWindows);
       cost.carDraws++;
     }
     this.ground.update(motion);

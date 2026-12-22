@@ -25,7 +25,8 @@ function finish<M extends Material>(material: M): M {
 type Extra = ConstructorParameters<typeof MeshStandardMaterial>[0];
 const surface = (color: string | number, roughness: number, metalness = 0, extra: Extra = {}) =>
   finish(new MeshStandardMaterial({ color, roughness, metalness, ...extra }));
-const light = (color: number) => finish(new MeshBasicMaterial({ color, toneMapped: false }));
+const light = (color: number, extra: ConstructorParameters<typeof MeshBasicMaterial>[0] = {}) =>
+  finish(new MeshBasicMaterial({ color, toneMapped: false, ...extra }));
 
 /**
  * Materials by the names in car.glb, which scripts/lighten-car.mjs gives them. Every
@@ -56,5 +57,12 @@ export function createMaterials() {
     headlightCover: surface(0x000000, 0.1, 0, { transparent: true, opacity: 0.35 }),
     black: surface(0x0d0f10, 0.72),
   };
-  return { byName, other: surface(0x0d0f10, 0.72), tail, lit: light(0xffa11a) };
+  return {
+    byName,
+    other: surface(0x0d0f10, 0.72),
+    tail,
+    lit: light(0xffa11a),
+    /** Laid over an open window. A little of the glass still shows. */
+    window: light(0xff8f88, { transparent: true, opacity: 0.82, depthWrite: false }),
+  };
 }

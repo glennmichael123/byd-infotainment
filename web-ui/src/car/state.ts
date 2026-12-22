@@ -28,6 +28,10 @@ export interface CarState {
   tyresPsi: Reading<Record<Tyre, number | null>>;
   signal: Reading<Signal>;
   parking: Reading<Record<Corner, Near>>;
+  /** Each door: true = locked, false = unlocked, null = the car doesn't say. */
+  locked: Reading<Record<Corner, boolean | null>>;
+  /** Each window: true = open, even a little, false = closed, null = the car doesn't say. */
+  windowsOpen: Reading<Record<Corner, boolean | null>>;
   night: Reading<boolean>;
   /** true = the brake pedal is pressed. Only used to show the gear strip. */
   brake: Reading<boolean>;
@@ -44,6 +48,8 @@ export const UNKNOWN_CAR: CarState = {
   tyresPsi: null,
   signal: null,
   parking: null,
+  locked: null,
+  windowsOpen: null,
   night: null,
   brake: null,
 };

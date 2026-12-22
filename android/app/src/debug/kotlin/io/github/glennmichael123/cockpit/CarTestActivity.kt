@@ -152,6 +152,7 @@ class CarTestActivity : Activity() {
             Probe("light.BYDAutoLightDevice", "getLightStatus", 5),
         ) + (1..4).map { Probe("tyre.BYDAutoTyreDevice", "getTyrePressureValue", it) } +
             (1..9).map { Probe("radar.BYDAutoRadarDevice", "getRadarProbeState", it) } +
+            (1..4).map { Probe("doorlock.BYDAutoDoorLockDevice", "getDoorLockStatus", it) } +
             (1..4).map { Probe("bodywork.BYDAutoBodyworkDevice", "getWindowState", it) }
     }
 }

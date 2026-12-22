@@ -27,6 +27,7 @@ Run these in `web-ui`: `npm run dev`, `npm test`, `npm run test:screens`, `npm r
 - One battery gauge: the plain average of battery and fuel percent. No separate fuel gauge. No km normally: a tap on the battery shows the battery km and the fuel km for 5 seconds.
 - No CPU or memory readout on the screens. It was removed on purpose.
 - The gear strip shows while the brake is pressed at 2 km/h or lower, and follows the real shifter: up for R, down for D. For show only, never a control.
+- A padlock left of the clock shows locked or unlocked on every screen, and snaps shut when the doors lock. On the Parked screen an open window lights up light red, with words under "Parked" saying which. For show only: never lock, unlock, open or close anything.
 - This is not a safety system. Testing never distracts the driver.
 - The repo is public. Never commit keys, the VIN, plate numbers, locations or other personal details.
 

@@ -12,6 +12,8 @@ export interface SimCar {
   brake: boolean | null;
   signal: Signal | null;
   parking: Record<Corner, Near> | null;
+  locked: Record<Corner, boolean | null> | null;
+  windowsOpen: Record<Corner, boolean | null> | null;
   batteryPercent: number | null;
   electricRangeKm: number | null;
   fuelPercent: number | null;
@@ -21,6 +23,19 @@ export interface SimCar {
 }
 
 const CLEAR: Record<Corner, Near> = { frontLeft: 'clear', frontRight: 'clear', rearLeft: 'clear', rearRight: 'clear' };
+const each = (frontLeft: boolean, others: boolean) => ({
+  frontLeft,
+  frontRight: others,
+  rearLeft: others,
+  rearRight: others,
+});
+export const LOCKS = { locked: each(true, true), unlocked: each(false, false) };
+export const WINDOWS = {
+  closed: each(false, false),
+  'driver open': each(true, false),
+  'right side open': { ...each(false, false), frontRight: true, rearRight: true },
+  'all open': each(true, true),
+};
 export const TRACK = { title: 'Evening drive', artist: 'Sample artist', playing: true };
 
 export const BASE: SimCar = {
@@ -31,6 +46,8 @@ export const BASE: SimCar = {
   brake: false,
   signal: 'off',
   parking: CLEAR,
+  locked: LOCKS.locked,
+  windowsOpen: WINDOWS.closed,
   batteryPercent: 72,
   electricRangeKm: 68,
   fuelPercent: 80,
@@ -48,7 +65,7 @@ export const PRESETS = {
     label: 'Slow parking, from above',
     car: { speedKmh: 3, parking: { ...CLEAR, frontLeft: 'close', frontRight: 'veryClose' } },
   },
-  parked: { label: 'Parked', car: { gear: 'P', speedKmh: 0 } },
+  parked: { label: 'Parked', car: { gear: 'P', speedKmh: 0, locked: LOCKS.unlocked } },
 } satisfies Record<string, { label: string; car: Partial<SimCar> }>;
 export type PresetName = keyof typeof PRESETS;
 export const PRESET_NAMES = Object.keys(PRESETS) as PresetName[];
@@ -77,6 +94,8 @@ const SLOWER = 24;
 /** With no pedal pressed. */
 const ROLLING = 2;
 const TOP = { forward: 110, reverse: 20 };
+/** The made-up car locks its doors at this speed, and unlocks them in P. The real one's speed isn't known. */
+const LOCK_KMH = 20;
 
 let speed = 0;
 /** The pedals drive the car, not a chosen speed. */
@@ -97,6 +116,8 @@ function sendAll(now: number) {
     tyresPsi: read(s.tyresPsi),
     signal: read(s.signal),
     parking: read(s.parking),
+    locked: read(s.locked),
+    windowsOpen: read(s.windowsOpen),
     night: read(s.night),
     brake: read(s.brake),
   };
@@ -109,6 +130,7 @@ function sendAll(now: number) {
 
 /** Changes the made-up car. The speed gets there like a real car, unless `now` is set. */
 export function change(part: Partial<SimCar>, now = false) {
+  if (part.gear === 'P' && sim.get().gear !== 'P' && sim.get().locked) part = { locked: LOCKS.unlocked, ...part };
   sim.set({ ...sim.get(), ...part });
   if ('speedKmh' in part) pedals = false;
   const { gear, speedKmh } = sim.get();
@@ -121,12 +143,17 @@ export function choose(name: PresetName, now = false) {
   change({ ...BASE, ...PRESETS[name].car }, now);
 }
 
+/** A press shorter than this is a tap. */
+const TAP_MS = 250;
+/** When the brake was pressed while it was already staying down. */
+let tapFrom: number | null = null;
+
 export function press(pedal: Pedal) {
   const { brake } = sim.get();
   playing.set(false);
   preset.set(null);
-  // Once stopped the brake stays down, so one mouse can also pick a gear. Press again to let go.
-  if (pedal === 'brake' && brake && speed === 0) return change({ brake: false });
+  // Once stopped the brake stays down, so one mouse can also pick a gear. A quick tap lets go.
+  tapFrom = pedal === 'brake' && brake && speed === 0 ? performance.now() : null;
   pedals = true;
   foot.set(pedal);
   // An unknown brake stays unknown.
@@ -136,7 +163,9 @@ export function press(pedal: Pedal) {
 export function release(pedal: Pedal) {
   if (foot.get() !== pedal) return;
   foot.set(null);
-  if (pedal === 'brake' && speed > 0 && sim.get().brake) change({ brake: false });
+  if (pedal !== 'brake' || !sim.get().brake) return;
+  const tapped = tapFrom !== null && performance.now() - tapFrom < TAP_MS;
+  if (speed > 0 || tapped) change({ brake: false });
 }
 
 /** Moves the speed for the time that passed, by the pedals or towards the chosen speed. */
@@ -153,6 +182,12 @@ function drive(seconds: number) {
   if (pushing && speed < top) speed = Math.min(top, speed + FASTER * seconds);
   else if (!pushing) speed = Math.max(0, speed - (foot.get() === 'brake' ? SLOWER : ROLLING) * seconds);
   if (speedKmh !== null && speedKmh !== speed) sim.set({ ...sim.get(), speedKmh: speed });
+}
+
+/** Tapping the padlock locks or unlocks the made-up car. In the real app a tap does nothing. */
+function tapPadlock(e: Event) {
+  if (!(e.target instanceof Element) || !e.target.closest('[data-testid="padlock"]')) return;
+  change({ locked: sim.get().locked === LOCKS.locked ? LOCKS.unlocked : LOCKS.locked });
 }
 
 export function startSimulator() {
@@ -172,7 +207,9 @@ export function startSimulator() {
     const now = performance.now();
     const passed = Math.min(1000, now - last);
     last = now;
+    const before = speed;
     drive(passed / 1000);
+    if (before < LOCK_KMH && speed >= LOCK_KMH && sim.get().locked === LOCKS.unlocked) change({ locked: LOCKS.locked });
     held = playing.get() ? held + passed : 0;
     if (held > HOLD_MS) {
       held = 0;
@@ -181,5 +218,9 @@ export function startSimulator() {
     }
     sendAll(now);
   }, TICK_MS);
-  return () => clearInterval(timer);
+  document.addEventListener('click', tapPadlock);
+  return () => {
+    clearInterval(timer);
+    document.removeEventListener('click', tapPadlock);
+  };
 }

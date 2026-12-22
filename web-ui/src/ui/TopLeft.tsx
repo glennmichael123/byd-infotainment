@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Gear as GearName } from '../car/state.ts';
 import { car } from '../car/stores.ts';
-import { motion, onFrame } from '../cockpit.ts';
+import { motion, onFrame, screen } from '../cockpit.ts';
 import { useStore } from '../store.ts';
 import { DASH, wholeSpeed } from './format.ts';
 import styles from './ui.module.css';
@@ -17,6 +17,17 @@ export function Gear() {
           {g}
         </span>
       ))}
+    </div>
+  );
+}
+
+/** Which windows are open, under the word Parked. Read only. */
+export function Windows() {
+  const text = useStore(screen, (s) => s.windows);
+  if (!text) return null;
+  return (
+    <div className={`${styles.windows} ${styles.appear}`} role="status" data-testid="windows">
+      {text}
     </div>
   );
 }

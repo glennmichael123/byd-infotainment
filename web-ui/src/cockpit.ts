@@ -6,7 +6,14 @@ import { createStore } from './store.ts';
 import { applyTheme } from './theme.ts';
 
 /** What the screen shows now, chosen from the car data. */
-export const screen = createStore<Screen>({ view: 'road', warnings: {}, notice: null });
+export const screen = createStore<Screen>({
+  view: 'road',
+  warnings: {},
+  notice: null,
+  lock: 'unknown',
+  openWindows: [],
+  windows: null,
+});
 /** Whether a signalling lamp is lit at this moment. The arrow and the 3D lamp both follow it. */
 export const blinkOn = createStore(false);
 /** Whether the camera has stopped, so labels beside the car can appear. */
@@ -76,6 +83,7 @@ function update() {
   }
 
   const before = { ...target };
+  const lit = screen.get().openWindows.join();
   target.speedKmh = state.speedKmh?.value ?? null;
   target.view = next.view;
   // Not knowing whether it is night is no reason to change the colours.
@@ -83,7 +91,7 @@ function update() {
   target.signal = state.signal?.value ?? 'off';
   target.warnings = held.warnings;
   screen.set({ ...next, warnings: held.warnings });
-  if (JSON.stringify(before) !== JSON.stringify(target)) wake();
+  if (JSON.stringify(before) !== JSON.stringify(target) || lit !== next.openWindows.join()) wake();
 }
 
 export function startCockpit() {

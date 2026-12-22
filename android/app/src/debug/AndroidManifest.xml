@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The test screen for the car (issue 59). It isn't in the release app. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.BYDAUTO_BODYWORK_GET" />
-    <uses-permission android:name="android.permission.BYDAUTO_BODYWORK_COMMON" />
 
     <application>
         <activity
