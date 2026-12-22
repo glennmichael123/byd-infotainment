@@ -91,6 +91,61 @@
   cursor: default;
 }
 
+/* Above the tyre card, clear of the left lane. The cards grow with the width of the screen. */
+.wheel {
+  position: absolute;
+  right: 20px;
+  bottom: 100%;
+  width: 150px;
+  height: 150px;
+  margin-bottom: calc(7.1vw + 16px);
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3));
+}
+
+.wheel:active {
+  cursor: grabbing;
+}
+
+.wheel[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* The made-up car moves 20 times a second. This fills in between. */
+.wheel svg {
+  display: block;
+  transition: transform 60ms linear;
+}
+
+/* The number stays upright while the wheel turns. */
+.wheel span,
+.wheel small {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  color: white;
+  text-align: center;
+  pointer-events: none;
+}
+
+.wheel span {
+  top: 63px;
+  font-size: 18px;
+  line-height: 20px;
+}
+
+.wheel small {
+  top: 82px;
+  font-size: 11px;
+  line-height: 12px;
+}
+
 /* Lies over the gear strip, which itself can't be touched. */
 .slide {
   position: absolute;

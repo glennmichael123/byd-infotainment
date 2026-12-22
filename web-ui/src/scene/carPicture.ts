@@ -24,7 +24,6 @@ import { GLASS, type Glass } from '../car/state.ts';
 import { DESIGN } from '../layout.ts';
 import { litWindows } from './litWindows.ts';
 import { createMaterials } from './materials.ts';
-import { PIVOT } from './pivot.ts';
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
@@ -178,9 +177,10 @@ void main() {
     right: boolean,
     open: readonly Glass[],
     heading: number,
+    aside: number,
   ) {
     this.body.rotation.y = heading;
-    this.body.position.set(-PIVOT * Math.sin(heading), 0, PIVOT * (1 - Math.cos(heading)));
+    this.body.position.x = aside;
     this.body.updateMatrixWorld();
     const { width, height, view } = frame;
     let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];

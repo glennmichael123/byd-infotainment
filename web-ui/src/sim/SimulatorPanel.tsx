@@ -19,6 +19,7 @@ import {
 } from './simulator.ts';
 import { Pedals } from './Pedals.tsx';
 import { ShiftBySliding } from './ShiftBySliding.tsx';
+import { SteeringWheel } from './SteeringWheel.tsx';
 import styles from './SimulatorPanel.module.css';
 
 const UNKNOWN = 'unknown';
@@ -285,6 +286,7 @@ export default function SimulatorPanel() {
           </div>
         </div>
       )}
+      <SteeringWheel />
       <Pedals />
       <ShiftBySliding />
     </aside>

@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react';
 import { CORNERS, type Corner } from '../car/state.ts';
 import { car } from '../car/stores.ts';
-import { blinkOn, screen } from '../cockpit.ts';
+import { blinkOn, motion, onFrame, screen } from '../cockpit.ts';
 import { warningText } from '../screen.ts';
 import { useStore } from '../store.ts';
+import { project } from '../views.ts';
 import { ArrowIcon, UnavailableIcon, WarningIcon } from './icons.tsx';
 import styles from './ui.module.css';
 
@@ -39,9 +41,21 @@ export function Arrows() {
   const onRoad = useStore(screen, (s) => s.view === 'road');
   const signal = useStore(car, (c) => c.signal?.value);
   const lit = useStore(blinkOn, (b) => b);
-  if (!onRoad || !lit) return null;
+  const shown = onRoad && lit;
+  const both = useRef<HTMLDivElement>(null);
+  // They stay beside the car when it changes lanes.
+  useEffect(() => {
+    if (!shown) return;
+    const follow = () => {
+      const x = project([motion.aside, 0.9, 0], motion.pose).x - project([0, 0.9, 0], motion.pose).x;
+      if (both.current) both.current.style.transform = `translateX(${x.toFixed(1)}px)`;
+    };
+    follow();
+    return onFrame(follow);
+  }, [shown]);
+  if (!shown) return null;
   return (
-    <>
+    <div ref={both} className={styles.arrows}>
       {(signal === 'left' || signal === 'hazard') && (
         <div className={styles.arrowLeft} role="img" aria-label="Signalling left">
           <ArrowIcon side="left" />
@@ -52,6 +66,6 @@ export function Arrows() {
           <ArrowIcon side="right" />
         </div>
       )}
-    </>
+    </div>
   );
 }

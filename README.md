@@ -38,7 +38,9 @@ The two pedals at the bottom drive a made-up car. They are only there while deve
 - Hold the **accelerator** or **brake** pedal to drive. With neither pressed the car slowly loses speed.
 - Once the car has stopped, the brake stays down until you tap it or press the accelerator. The gear strip appears: slide its small car up for R, down for D, or to the middle for P. A tap in the middle swaps P and N. In the car the strip can't be touched.
 - The made-up doors lock at 20 km/h and unlock in P, so you can see the padlock beside the clock snap shut. Tap the padlock to lock or unlock by hand.
-- Slide left or right on the road, or hold the left and right arrow keys, to steer. The car turns with the wheel, and the wheel turns back by itself.
+- Grab the steering wheel and turn it to steer. It shows how far it is turned. Sliding left or right on the road, or the left and right arrow keys, also work. A swerve to the left overtakes in the left lane, and one to the right goes back. Slow down to 30 km/h and keep turning for a side turn or a U-turn. The wheel turns back by itself.
+- Hold **W** to accelerate and **S** to brake, the same as holding the pedals.
+- Press **J** to signal left and **L** to signal right. The same key again turns it off.
 - Press **C** on the keyboard for everything else, and again to hide it. Pick one of the five screens, or **Play all**. `?screen=parked` in the address opens one directly.
 - Those controls also change every value, or make it unknown, and show what the drawing costs.
 
@@ -72,7 +74,7 @@ the car  ->  small Android app  ->  web screens
 
 The Android app reads the car through BYD's own SDK and sends messages. The SDK is part of the car's system and isn't published, so the app looks for it by name while running. Away from the car every value is unknown. The screens check every message in `src/car`, choose what to show in `src/screen.ts` and move it in `src/motion.ts`. The simulator sends the same messages, so the screens can't tell the difference.
 
-To stay light, the 3D car is drawn once and kept as a picture. It is drawn again only when something about it changes, such as a lamp or the steering, at most 30 times a second. Nothing is drawn when nothing moves, not even while driving steadily.
+To stay light, the 3D car is drawn once and kept as a picture. It is drawn again only when something about it changes, such as a lamp or the steering. Otherwise only the lane lines are redrawn while driving, at most 30 times a second, and nothing is drawn when nothing moves.
 
 The lane lines are decoration. They don't show the real lanes.
 

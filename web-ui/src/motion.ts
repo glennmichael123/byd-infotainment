@@ -1,10 +1,11 @@
 import { CORNERS, type Corner, type Signal } from './car/state.ts';
+import { LaneMotion } from './laneMotion.ts';
 import type { View, Warnings } from './screen.ts';
 import { mixPose, VIEWS, type Pose } from './views.ts';
 
 /** What the screen should end up showing. */
 export interface Target {
-  /** null = unknown. */
+  /** null = unknown, so the road stands still. */
   speedKmh: number | null;
   /** null = unknown, so the car stands straight. */
   steeringDeg: number | null;
@@ -14,19 +15,9 @@ export interface Target {
   warnings: Warnings;
 }
 
-/** The most the car turns on the screen, in radians. About 9 degrees, so it stays in its lane. */
-const MOST_TURN = 0.16;
-/** Small corrections, in degrees of the steering wheel, leave the car straight. */
-const STEADY_DEG = 2;
-/** From here on, turning the steering wheel further adds less and less. */
-const FULL_DEG = 30;
-/** How quickly the car follows the steering wheel. */
-const EASE = 3.4;
-/** How far the car turns for a steering wheel angle. Left is above 0, like x in the 3D. */
-export const turnOf = (steeringDeg: number) => {
-  const beyond = Math.max(0, Math.abs(steeringDeg) - STEADY_DEG);
-  return -Math.sign(steeringDeg) * MOST_TURN * Math.tanh(beyond / FULL_DEG);
-};
+/** Lane dashes repeat every 5.2 m. Wrapping at 100 of them keeps the numbers small. */
+export const DASH_REPEAT_M = 5.2;
+const WRAP_M = DASH_REPEAT_M * 100;
 
 const SWING_S = 1.5;
 const NIGHT_S = 1;
@@ -48,10 +39,12 @@ const settle = (from: number, to: number, k: number, near: number) =>
  */
 export class Motion {
   speedKmh = 0;
+  /** Metres driven, wrapped. */
+  roadOffset = 0;
   /** 0 = the plain ground, 1 = the road. */
   road = 1;
-  /** How far the steering turns the car. See turnOf. */
-  private turn = 0;
+  /** Lane changes and turns. Only on the road. */
+  private lane = new LaneMotion();
   /** 0 = day, 1 = night. */
   night = 0;
   pose: Pose = VIEWS.road;
@@ -68,8 +61,6 @@ export class Motion {
   blinkOn = false;
 
   private started = false;
-  /** How fast that is changing. */
-  private turning = 0;
   private from: Pose = VIEWS.road;
   private view: View = 'road';
   private swing = 1;
@@ -86,26 +77,25 @@ export class Motion {
     this.started = false;
   }
 
-  /** How far the car is turned now, in radians. It stands straight in the views without a road. */
+  // The car stands straight in the middle in the views without a road.
+  /** How far the car is turned now, in radians. Left is above 0. */
   get heading() {
-    return this.turn * this.road;
+    return this.lane.heading * this.road;
+  }
+  /** How far the car is from the middle, in metres. Left is above 0. */
+  get aside() {
+    return this.lane.offCentre * this.road;
+  }
+  /** How far the road is turned, in radians. */
+  get roadTurn() {
+    return this.lane.roadTurn;
+  }
+  /** 0 = no lane lines, 1 = all of them. */
+  get lines() {
+    return this.lane.lines * this.road;
   }
 
-  /** Starts and stops gently, and never swings past its goal. */
-  private steer(goal: number, dt: number) {
-    const away = this.turn - goal;
-    const push = this.turning + EASE * away;
-    if (dt === Infinity || (Math.abs(away) < 0.0002 && Math.abs(this.turning) < 0.0002)) {
-      this.turn = goal;
-      this.turning = 0;
-      return;
-    }
-    const left = Math.exp(-EASE * dt);
-    this.turn = goal + (away + push * dt) * left;
-    this.turning = (this.turning - EASE * push * dt) * left;
-  }
-
-  /** `calm` = the system asks for less motion: changes happen at once. */
+  /** `calm` = the system asks for less motion: changes happen at once and the road is still. */
   step(dt: number, target: Target, calm = false): boolean {
     const snap = calm || !this.started;
     this.started = true;
@@ -116,8 +106,19 @@ export class Motion {
       snap || target.speedKmh === null || (speed === 0 && this.speedKmh < 1)
         ? speed
         : settle(this.speedKmh, speed, follow(dt, 8), 0.02);
+    let steering = false;
+    if (snap) this.lane = new LaneMotion();
+    else {
+      const onRoad = target.view === 'road' && target.speedKmh !== null;
+      steering = this.lane.step(dt, this.speedKmh, onRoad ? target.steeringDeg : null, target.signal);
+      // Halfway around, the old road moves the other way.
+      const along = Math.cos(this.lane.turned) * (this.speedKmh / 3.6) * dt;
+      this.roadOffset = (this.roadOffset + along + WRAP_M) % WRAP_M;
+    }
 
     if (target.view !== this.view) {
+      // Setting off again, in the right lane.
+      if (this.view === 'parked') this.lane = new LaneMotion();
       this.view = target.view;
       this.from = this.pose;
       this.swing = 0;
@@ -128,9 +129,6 @@ export class Motion {
 
     const road = target.view === 'road' ? 1 : 0;
     this.road = snap ? road : settle(this.road, road, follow(dt, road ? 2.4 : 5), 0.004);
-
-    const turn = target.steeringDeg === null ? 0 : turnOf(target.steeringDeg);
-    this.steer(turn, snap ? Infinity : dt);
 
     const night = target.night ? 1 : 0;
     this.night = snap
@@ -163,10 +161,10 @@ export class Motion {
 
     if (calm) return false;
     return (
-      this.speedKmh !== speed ||
+      this.speedKmh > 0 ||
       !this.arrived ||
       this.road !== road ||
-      this.turn !== turn ||
+      steering ||
       this.night !== night ||
       fading ||
       warning ||

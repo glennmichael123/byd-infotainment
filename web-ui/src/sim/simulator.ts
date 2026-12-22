@@ -197,6 +197,8 @@ const TURN_A_PIXEL = 0.5;
 /** How fast the arrow keys turn it, and how fast it comes back by itself, in degrees each second. */
 const TURNING = 120;
 const RETURNING = 240;
+/** The steering wheel on the screen is held. */
+let gripped = false;
 /** Where the slide across the road began. */
 let slide: { x: number; from: number } | null = null;
 const arrows = new Set<string>();
@@ -208,9 +210,15 @@ function steer(degrees: number) {
   sim.set({ ...sim.get(), steeringDeg: Math.max(-FULL_TURN, Math.min(FULL_TURN, degrees)) });
 }
 
+export const grip = () => void (gripped = true);
+export const turnWheel = (byDegrees: number) => steer((sim.get().steeringDeg ?? 0) + byDegrees);
+export function letGoOfWheel() {
+  gripped = false;
+}
+
 function steerBy(seconds: number) {
   const { steeringDeg } = sim.get();
-  if (steeringDeg === null || slide) return;
+  if (steeringDeg === null || slide || gripped) return;
   const way = Number(arrows.has('ArrowRight')) - Number(arrows.has('ArrowLeft'));
   if (way) return steer(steeringDeg + way * TURNING * seconds);
   if (!steered) return;
@@ -249,6 +257,62 @@ function listenForSteering() {
   return () => stop.abort();
 }
 
+const typing = (e: KeyboardEvent) =>
+  e.metaKey ||
+  e.ctrlKey ||
+  e.altKey ||
+  (e.target instanceof Element && e.target.closest('input:not([type="checkbox"]), select') !== null);
+
+/** Hold W to accelerate and S to brake, the same as holding the pedals. */
+const PEDAL_KEYS: Partial<Record<string, Pedal>> = { w: 'accelerator', s: 'brake' };
+function listenForPedalKeys() {
+  const stop = new AbortController();
+  const down = new Set<Pedal>();
+  const push = (pedal: Pedal) => {
+    const { gear } = sim.get();
+    // Like the pedal on the screen, which does nothing in P and N.
+    if (pedal === 'brake' || (gear !== 'P' && gear !== 'N')) press(pedal);
+  };
+  addEventListener(
+    'keydown',
+    (e) => {
+      const pedal = PEDAL_KEYS[e.key.toLowerCase()];
+      if (!pedal || e.repeat || typing(e)) return;
+      down.add(pedal);
+      push(pedal);
+    },
+    { signal: stop.signal },
+  );
+  addEventListener(
+    'keyup',
+    (e) => {
+      const pedal = PEDAL_KEYS[e.key.toLowerCase()];
+      if (!pedal || !down.delete(pedal)) return;
+      release(pedal);
+      // The other key may still be held.
+      down.forEach(push);
+    },
+    { signal: stop.signal },
+  );
+  addEventListener(
+    'blur',
+    () => {
+      down.forEach(release);
+      down.clear();
+    },
+    { signal: stop.signal },
+  );
+  return () => stop.abort();
+}
+
+/** J signals left and L right. The same key again turns the signal off. */
+const SIGNAL_KEYS: Partial<Record<string, Signal>> = { j: 'left', l: 'right' };
+function signalByKey(e: KeyboardEvent) {
+  const side = SIGNAL_KEYS[e.key.toLowerCase()];
+  if (!side || e.repeat || typing(e)) return;
+  change({ signal: sim.get().signal === side ? 'off' : side });
+}
+
 /** Tapping the padlock locks or unlocks the made-up car. In the real app a tap does nothing. */
 function tapPadlock(e: Event) {
   if (!(e.target instanceof Element) || !e.target.closest('[data-testid="padlock"]')) return;
@@ -285,10 +349,14 @@ export function startSimulator() {
     sendAll(now);
   }, TICK_MS);
   document.addEventListener('click', tapPadlock);
+  document.addEventListener('keydown', signalByKey);
   const stopSteering = listenForSteering();
+  const stopPedalKeys = listenForPedalKeys();
   return () => {
     clearInterval(timer);
     stopSteering();
+    stopPedalKeys();
     document.removeEventListener('click', tapPadlock);
+    document.removeEventListener('keydown', signalByKey);
   };
 }
