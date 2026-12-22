@@ -185,10 +185,10 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 - No home button of our own.
 - When the car doesn't share a value, the screen says so. Unknown never looks like "clear".
 - React, TypeScript and React Three Fiber for the screens, inside a small Kotlin app.
+- The car is Harbour Grey, the owner's colour. The mockup stays white.
 
 ## Still to decide
 
-- The car's real paint colour. The mockup uses white as a placeholder.
 - A licence for the code.
 - Whether the car model may be shared here. Its author based it on a model from another site, so its full origin is not confirmed.
 

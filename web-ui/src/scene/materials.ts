@@ -1,10 +1,7 @@
 import { MeshBasicMaterial, MeshStandardMaterial, type Material } from 'three';
 
-/**
- * The one colour to change for another paint. White is a placeholder until the owner
- * confirms the car's real colour.
- */
-const PAINT = '#d3d7db';
+/** BYD's Harbour Grey, the owner's colour, matched by eye to a photo in daylight. */
+const PAINT = '#7a7f86';
 
 /**
  * The car is drawn into a picture first. three.js leaves such pictures unfinished (linear
@@ -43,7 +40,7 @@ export function createMaterials() {
     envMapIntensity: 0.35,
   });
   const byName: Record<string, Material> = {
-    paint: surface(PAINT, 0.32, 0.05, { envMapIntensity: 0.94 }),
+    paint: surface(PAINT, 0.3, 0.35, { envMapIntensity: 1.1 }),
     glass: surface(0x0a0d0f, 0.15, 0, { envMapIntensity: 1.5 }),
     // Matte, because a shiny roof washes out to white from these cameras.
     roof: surface(0x12171b, 0.75, 0, { envMapIntensity: 0.12 }),
