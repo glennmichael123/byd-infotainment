@@ -9,6 +9,7 @@ export interface SimCar {
   speedKmh: number | null;
   speedFromGps: boolean;
   night: boolean | null;
+  brake: boolean | null;
   signal: Signal | null;
   parking: Record<Corner, Near> | null;
   batteryPercent: number | null;
@@ -27,6 +28,7 @@ export const BASE: SimCar = {
   speedKmh: 42,
   speedFromGps: false,
   night: false,
+  brake: false,
   signal: 'off',
   parking: CLEAR,
   batteryPercent: 72,
@@ -86,6 +88,7 @@ function sendAll(now: number) {
     signal: read(s.signal),
     parking: read(s.parking),
     night: read(s.night),
+    brake: read(s.brake),
   };
   // The same JSON and the same way in as the real car.
   receive(JSON.stringify({ type: 'car', now, state }));

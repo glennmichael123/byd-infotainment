@@ -9,6 +9,9 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   timeout: 30_000,
+  snapshotPathTemplate: '{testDir}/approved/{platform}/{arg}{ext}',
+  // Small differences are fine. A label moved by a few pixels is not.
+  expect: { toHaveScreenshot: { maxDiffPixels: 150 } },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: url,

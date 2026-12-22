@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import styles from './App.module.css';
 import { MusicCard, TyreCard, WheelLabels } from './ui/Cards.tsx';
+import { GearStrip } from './ui/GearStrip.tsx';
 import { Arrows, Messages } from './ui/Messages.tsx';
 import { Gear, Speed } from './ui/TopLeft.tsx';
 import { Battery, Clock } from './ui/TopRight.tsx';
@@ -51,6 +52,7 @@ export function App() {
           <CarMessage />
           <Gear />
           <Speed />
+          <GearStrip />
           <Battery />
           <Clock />
           <Arrows />

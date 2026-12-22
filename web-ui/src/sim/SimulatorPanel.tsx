@@ -142,6 +142,20 @@ export default function SimulatorPanel() {
         <button type="button" aria-pressed={loop} onClick={() => playing.set(!loop)}>
           {loop ? 'Pause' : 'Play all'}
         </button>
+        <button type="button" aria-pressed={s.brake === true} onClick={() => change({ brake: !s.brake })}>
+          Brake pedal
+        </button>
+        {s.brake &&
+          GEARS.map((gear) => (
+            <button
+              key={gear}
+              type="button"
+              aria-pressed={gear === s.gear}
+              onClick={() => change({ gear, speedKmh: 0 })}
+            >
+              {gear}
+            </button>
+          ))}
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Fewer controls' : 'More controls'}
         </button>
@@ -171,6 +185,12 @@ export default function SimulatorPanel() {
               value={s.night === null ? null : s.night ? 'night' : 'day'}
               options={['day', 'night']}
               onChange={(v) => change({ night: v === null ? null : v === 'night' })}
+            />
+            <Choice
+              label="Brake"
+              value={s.brake === null ? null : s.brake ? 'pressed' : 'released'}
+              options={['pressed', 'released']}
+              onChange={(v) => change({ brake: v === null ? null : v === 'pressed' })}
             />
             <Choice label="Signal" value={s.signal} options={SIGNALS} onChange={(signal) => change({ signal })} />
             <Choice

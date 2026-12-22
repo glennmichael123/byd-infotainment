@@ -22,6 +22,7 @@ describe('car messages', () => {
       signal: at('left'),
       parking: at({ frontLeft: 'close', frontRight: 'veryClose', rearLeft: 'clear', rearRight: 'unknown' }),
       night: at(true),
+      brake: at(false),
     };
     expect(car(state)).toEqual(state);
   });
@@ -44,6 +45,7 @@ describe('car messages', () => {
     ['fuelPercent', at(-3)],
     ['signal', at(true)],
     ['night', at('yes')],
+    ['brake', at(1)],
     ['tyresPsi', at([36, 36, 35, 35])],
     ['parking', at('clear')],
   ])('makes a bad %s unknown and keeps the rest: %j', (key, value) => {

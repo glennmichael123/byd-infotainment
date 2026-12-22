@@ -29,6 +29,8 @@ export interface CarState {
   signal: Reading<Signal>;
   parking: Reading<Record<Corner, Near>>;
   night: Reading<boolean>;
+  /** true = the brake pedal is pressed. Only used to show the gear strip. */
+  brake: Reading<boolean>;
 }
 
 export const UNKNOWN_CAR: CarState = {
@@ -43,6 +45,7 @@ export const UNKNOWN_CAR: CarState = {
   signal: null,
   parking: null,
   night: null,
+  brake: null,
 };
 
 /** Music and the clock setting come as separate small messages. */

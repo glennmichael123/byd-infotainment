@@ -56,3 +56,17 @@ export function chooseScreen(car: CarState, current: View | null): Screen {
         : null;
   return { view, warnings, notice };
 }
+
+/** The gear strip shows at this speed or lower. */
+const STRIP_KMH = 2;
+
+/**
+ * Whether to show the gear strip: the brake is pressed and the car is stopped or nearly
+ * so. If either is unknown it stays hidden, because the small P R N D is always there.
+ */
+export function showGearStrip(car: CarState): boolean {
+  if (car.brake?.value !== true) return false;
+  if (car.gear?.value === 'P') return true;
+  // A GPS speed lags too much to say the car has stopped.
+  return car.speedKmh !== null && !car.speedFromGps && car.speedKmh.value <= STRIP_KMH;
+}

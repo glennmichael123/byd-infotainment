@@ -1,6 +1,6 @@
 # BYD infotainment cockpit
 
-A simple 3D cockpit app for a BYD Sealion 6 DM-i. The design is done. The web project in `web-ui` is set up, with no screens yet.
+A simple 3D cockpit app for a BYD Sealion 6 DM-i. The five screens in `web-ui` are built and run in a browser with a simulator. The Android app is not started.
 
 ## Where to start
 
@@ -12,6 +12,10 @@ A simple 3D cockpit app for a BYD Sealion 6 DM-i. The design is done. The web pr
 
 Don't start the Android app until issue 2 is answered in the car. It decides whether the app can be installed at all.
 
+## Commands
+
+Run these in `web-ui`: `npm run dev`, `npm test`, `npm run test:screens`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run size`. Run all the checks before every commit. After changing the look, make new approved pictures as the README says.
+
 ## Rules
 
 - Exactly the five screens in the mockup. Blind spots are left out of the first version and come back later. Keep it simple, and ask before adding anything. Issue 77 lists what was left out on purpose.
@@ -22,6 +26,7 @@ Don't start the Android app until issue 2 is answered in the car. It decides whe
 - Fill only the area above BYD's bottom buttons. Never cover them. No home button of our own.
 - One battery gauge: the plain average of battery and fuel percent. No separate fuel gauge. No km normally: a tap on the battery shows the battery km and the fuel km for 5 seconds.
 - No CPU or memory readout on the screens. It was removed on purpose.
+- The gear strip shows while the brake is pressed at 2 km/h or lower, and follows the real shifter. For show only, never a control.
 - This is not a safety system. Testing never distracts the driver.
 - The repo is public. Never commit keys, the VIN, plate numbers, locations or other personal details.
 

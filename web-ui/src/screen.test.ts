@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UNKNOWN_CAR, type CarState, type Corner, type Gear, type Near } from './car/state.ts';
-import { chooseScreen, warningText, type View } from './screen.ts';
+import { chooseScreen, showGearStrip, warningText, type View } from './screen.ts';
 
 const read = <T>(value: T) => ({ value, at: 0 });
 const car = (gear: Gear | null, speed: number | null, more: Partial<CarState> = {}): CarState => ({
@@ -90,4 +90,21 @@ describe('parking messages', () => {
     for (const c of [car('D', 42, parking({ frontLeft: 'close' })), car('P', 0), car('D', 42)])
       expect(chooseScreen(c, null)).toMatchObject({ warnings: {}, notice: null });
   });
+});
+
+describe('gear strip', () => {
+  const brake = { brake: read(true) };
+  it.each<[string, CarState, boolean]>([
+    ['stopped with the brake', car('D', 0, brake), true],
+    ['2 km/h exactly', car('N', 2, brake), true],
+    ['just above 2 km/h', car('D', 2.1, brake), false],
+    ['rolling back in R', car('R', 1, brake), true],
+    ['parked with the brake', car('P', 0, brake), true],
+    ['parked, speed unknown', car('P', null, brake), true],
+    ['brake not pressed', car('D', 0, { brake: read(false) }), false],
+    ['brake unknown', car('D', 0), false],
+    ['speed unknown', car('D', null, brake), false],
+    ['a GPS speed', car('D', 0, { ...brake, speedFromGps: true }), false],
+    ['gear unknown', car(null, 0, brake), true],
+  ])('%s', (_, state, shown) => expect(showGearStrip(state)).toBe(shown));
 });

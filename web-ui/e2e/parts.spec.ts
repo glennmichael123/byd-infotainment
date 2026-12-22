@@ -9,13 +9,15 @@ const SIZES = [
   [2560, 1300],
 ] as const;
 
-/** Every part's box, in real pixels. */
+/** The box of every part that shows, in real pixels. */
 const boxes = (page: Page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll('main > div:last-of-type > *')].map((e) => {
-      const { left, top, right, bottom } = e.getBoundingClientRect();
-      return { name: e.className + ' ' + e.textContent, left, top, right, bottom };
-    }),
+    [...document.querySelectorAll('main > div:last-of-type > *')]
+      .filter((e) => getComputedStyle(e).visibility === 'visible')
+      .map((e) => {
+        const { left, top, right, bottom } = e.getBoundingClientRect();
+        return { name: e.className + ' ' + e.textContent, left, top, right, bottom };
+      }),
   );
 
 for (const [width, height] of SIZES) {
@@ -24,7 +26,8 @@ for (const [width, height] of SIZES) {
     for (const screen of ['driving-day', 'slow-parking', 'parked'] as const) {
       await open(page, screen, {
         parking: { frontLeft: 'veryClose', frontRight: 'veryClose', rearLeft: 'veryClose', rearRight: 'unknown' },
-        speedKmh: screen === 'driving-day' ? 110 : 3,
+        speedKmh: screen === 'driving-day' ? 110 : 2,
+        brake: true,
       });
       // The widest it gets: both distances showing.
       await page.getByTestId('battery').click();
@@ -119,6 +122,27 @@ test('a tap on the battery shows both distances, and they hide after 5 seconds',
   await expect(ranges).toHaveText('– km•610 km');
   await battery.click();
   await expect(ranges).toHaveCount(0);
+});
+
+test('the gear strip shows with the brake at a standstill, and follows the gear', async ({ page }) => {
+  await open(page, 'driving-day');
+  const strip = page.getByTestId('strip');
+  const set = (car: object) => page.evaluate((c) => window.simulator!.change(c, true), car);
+  await set({ brake: true });
+  await expect(strip).toBeHidden(); // 42 km/h
+  await set({ speedKmh: 2 });
+  await expect(strip).toBeVisible();
+  const tops: number[] = [];
+  for (const gear of ['P', 'R', 'N', 'D']) {
+    await set({ gear, speedKmh: 0 });
+    await expect(page.getByRole('img', { name: `Gear ${gear}` })).toBeVisible();
+    tops.push((await strip.locator('div').first().boundingBox())!.y);
+  }
+  expect(tops.map((top) => Math.round(top - tops[0]!))).toEqual([0, 54, 108, 162]);
+  await set({ brake: false });
+  await expect(strip).toBeHidden();
+  await set({ brake: null });
+  await expect(strip).toBeHidden();
 });
 
 test('the clock changes on the minute', async ({ page }) => {
