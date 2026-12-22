@@ -44,6 +44,44 @@
   color: var(--muted);
 }
 
+/* From its middle at 330 px, 230 px up or down. The code stretches it. */
+.effort {
+  position: absolute;
+  left: 9px;
+  top: 330px;
+}
+
+.effort div {
+  width: 6px;
+  height: 230px;
+  background: var(--text);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.effort .slowing {
+  background: var(--signal);
+}
+
+/* They move over for the gear strip, at the same pace. */
+.effort,
+.speed,
+.parked,
+.openings {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.withStrip .speed,
+.withStrip .parked,
+.withStrip .openings {
+  transform: translateX(104px);
+}
+
+/* Over the edge of the strip. */
+.withStrip .effort {
+  transform: translateX(93px);
+}
+
 .parked {
   position: absolute;
   left: 28px;
@@ -66,10 +104,8 @@
 }
 
 .energy {
-  position: absolute;
-  left: 222px;
-  top: 37px;
   height: 44px;
+  margin-right: 32px;
   display: flex;
   align-items: center;
 }
@@ -104,7 +140,7 @@
 .ranges {
   display: flex;
   align-items: center;
-  margin-left: 30px;
+  margin-right: 30px;
   font-size: 26px;
   line-height: 1;
   color: var(--muted);
@@ -291,9 +327,8 @@
 
 .notice {
   composes: chip;
-  left: 50%;
-  top: 60px;
-  transform: translateX(-50%);
+  right: 32px;
+  top: 96px;
 }
 
 .arrowLeft,
@@ -323,19 +358,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .effort,
+  .speed,
+  .parked,
+  .openings {
+    transition: none;
+  }
+
   .appear {
     animation: none;
   }
 }
 
 /* Beside another app in split screen, where there is less space next to the car. */
-.narrow .notice {
-  left: auto;
-  right: 32px;
-  top: 96px;
-  transform: none;
-}
-
 .narrow .chip {
   height: auto;
   min-height: 60px;
@@ -358,6 +393,7 @@
 
 .narrow .openings {
   left: 370px;
-  top: 108px;
+  top: 106px;
   max-width: 480px;
+  font-size: 26px;
 }

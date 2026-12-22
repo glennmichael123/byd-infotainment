@@ -20,6 +20,10 @@ const SWING_S = 1.5;
 const NIGHT_S = 1;
 const BLINK_S = 0.72;
 const BLINK_ON_S = 0.4;
+/** Speeding up or slowing down by this much, in m/s², fills the line beside the speed. */
+const FULL_RATE = 3;
+/** Less than this is only the speed reading going back and forth. */
+const STEADY_RATE = 0.3;
 /** Text and panels switch when the fading background is a middle grey, about #787a7c. */
 const THEME_SWITCH = 0.78;
 
@@ -52,10 +56,13 @@ export class Motion {
     rearLeft: { strength: 0, red: 0 },
     rearRight: { strength: 0, red: 0 },
   };
+  /** How fast the speed changes, in m/s². Below 0 = slowing down. */
+  private rate = 0;
   pulse = 1;
   blinkOn = false;
 
   private started = false;
+  private known = false;
   private from: Pose = VIEWS.road;
   private view: View = 'road';
   private swing = 1;
@@ -65,6 +72,12 @@ export class Motion {
   /** Whether text and panels use the night colours yet. */
   get nightText() {
     return this.night >= THEME_SWITCH;
+  }
+
+  /** -1 = slowing down hard, 0 = steady, 1 = speeding up hard. */
+  get effort() {
+    const past = Math.max(0, Math.abs(this.rate) - STEADY_RATE) / (FULL_RATE - STEADY_RATE);
+    return Math.sign(this.rate) * Math.min(1, past);
   }
 
   /** The next step goes straight to its target, as at the start. */
@@ -79,10 +92,18 @@ export class Motion {
 
     // Readings arrive in steps. Close in on them fast enough that the number never lags.
     const speed = target.speedKmh ?? 0;
+    const known = target.speedKmh !== null;
+    const before = this.speedKmh;
     this.speedKmh =
-      snap || target.speedKmh === null || (speed === 0 && this.speedKmh < 1)
+      snap || !known || !this.known || (speed === 0 && this.speedKmh < 1)
         ? speed
         : settle(this.speedKmh, speed, follow(dt, 8), 0.02);
+    // A speed that was unknown a moment ago is not speeding up.
+    if (snap || !known || !this.known) this.rate = 0;
+    else if (dt > 0) this.rate = settle(this.rate, (this.speedKmh - before) / 3.6 / dt, follow(dt, 2.5), 0.01);
+    // Too little to see, so drawing can stop soon after the car does.
+    if (this.speedKmh === before && Math.abs(this.rate) < STEADY_RATE) this.rate = 0;
+    this.known = known;
     if (!calm) this.roadOffset = (this.roadOffset + (this.speedKmh / 3.6) * dt) % WRAP_M;
 
     if (target.view !== this.view) {
@@ -129,6 +150,7 @@ export class Motion {
     if (calm) return false;
     return (
       this.speedKmh > 0 ||
+      this.rate !== 0 ||
       !this.arrived ||
       this.road !== road ||
       this.night !== night ||

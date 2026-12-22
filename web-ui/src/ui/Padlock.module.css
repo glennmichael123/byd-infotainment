@@ -1,6 +1,12 @@
+.place {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -62px 0 0 -21px;
+}
+
 .padlock {
   display: block;
-  margin-right: 20px;
   overflow: visible;
   color: var(--text);
 }
@@ -42,6 +48,12 @@
 
 .question {
   stroke-width: 1.3;
+}
+
+/* Gone once it has snapped shut. Only locked hides it: unlocked and unknown always show. */
+.locked {
+  opacity: 0;
+  transition: opacity 0.4s 1.1s;
 }
 
 /* The shackle drops first, then the whole padlock gives a short kick. */

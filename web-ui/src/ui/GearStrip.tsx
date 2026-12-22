@@ -1,6 +1,6 @@
 import type { Gear } from '../car/state.ts';
 import { car } from '../car/stores.ts';
-import { showGearStrip } from '../screen.ts';
+import { screen } from '../cockpit.ts';
 import { useStore } from '../store.ts';
 import styles from './GearStrip.module.css';
 
@@ -22,12 +22,12 @@ const CarOutline = () => (
 );
 
 /**
- * Shows while the brake is pressed at a standstill. The small car slides up for Reverse
+ * Slides in below 15 km/h, and while parked with the brake pressed. The small car slides up for Reverse
  * and down for Drive when the real shifter moves. For show only: it can't be touched, and
  * nothing in this app can change the gear. Only the simulator lets you slide it.
  */
 export function GearStrip() {
-  const shown = useStore(car, showGearStrip);
+  const shown = useStore(screen, (s) => s.strip);
   const gear = useStore(car, (c) => c.gear?.value);
   const on = (active: boolean, name: string | undefined) => (active ? `${name} ${styles.active}` : name);
   return (

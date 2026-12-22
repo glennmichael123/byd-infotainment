@@ -41,6 +41,34 @@ describe('driving', () => {
     }
   });
 
+  it('shows how hard it speeds up or slows down, and nothing at a steady speed', () => {
+    // A car's speed reading, in whole km/h, ten times a second.
+    const drive = (m: Motion, from: number, kmhEachSecond: number, seconds: number) => {
+      const seen: number[] = [];
+      for (let t = 0; t < seconds; t += 1 / 30) {
+        const speedKmh = Math.max(0, Math.round(from + kmhEachSecond * (Math.floor(t * 10) / 10)));
+        m.step(1 / 30, { ...DRIVING, speedKmh });
+        if (t > 1.5) seen.push(m.effort);
+      }
+      return { low: Math.min(...seen), high: Math.max(...seen) };
+    };
+    const gentle = drive(started(DRIVING), 36, 5, 5);
+    const hard = drive(started(DRIVING), 36, 10, 5);
+    expect(gentle.low).toBeGreaterThan(0.15);
+    expect(hard.low).toBeGreaterThan(gentle.high);
+    expect(drive(started({ ...DRIVING, speedKmh: 90 }), 90, -20, 3).high).toBeLessThan(-0.9);
+
+    const steady = started(DRIVING);
+    for (let i = 0; i < 300; i++) {
+      steady.step(1 / 30, { ...DRIVING, speedKmh: i % 60 < 30 ? 36 : 37 });
+      expect(Math.abs(steady.effort)).toBeLessThan(0.06);
+    }
+    // Back from unknown is not speeding up.
+    steady.step(1 / 30, { ...DRIVING, speedKmh: null });
+    steady.step(1 / 30, { ...DRIVING, speedKmh: 90 });
+    expect(steady.effort).toBe(0);
+  });
+
   it('eases between readings without lagging', () => {
     const m = started(DRIVING);
     const to: Target = { ...DRIVING, speedKmh: 40 };

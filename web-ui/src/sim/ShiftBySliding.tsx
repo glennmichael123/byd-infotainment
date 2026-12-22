@@ -36,7 +36,8 @@ export function ShiftBySliding() {
       className={styles.slide}
       data-testid="slide"
       onPointerDown={(e) => {
-        if (e.button !== 0) return;
+        // Like a real shifter, not while driving.
+        if (e.button !== 0 || (sim.get().speedKmh ?? 0) > 2) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         const from = place(sim.get().gear);
         drag.current = { from: e.clientY - from * scale(), at: from, moved: false };

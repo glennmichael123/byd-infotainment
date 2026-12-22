@@ -32,6 +32,28 @@ export function Openings() {
   );
 }
 
+/** Beside the speed. It grows up when the car speeds up, and down in green when it slows down. */
+export function EffortLine() {
+  const line = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let shown: number | null = null;
+    const write = () => {
+      const effort = Math.round(motion.effort * 200) / 200;
+      if (!line.current || effort === shown) return;
+      shown = effort;
+      line.current.style.transform = `scaleY(${-effort})`;
+      line.current.classList.toggle(styles.slowing!, effort < 0);
+    };
+    write();
+    return onFrame(write);
+  }, []);
+  return (
+    <div className={styles.effort} aria-hidden="true">
+      <div ref={line} data-testid="effort" />
+    </div>
+  );
+}
+
 export function Speed() {
   const parked = useStore(car, (c) => c.gear?.value === 'P');
   const known = useStore(car, (c) => c.speedKmh !== null);

@@ -1,7 +1,7 @@
 import { car } from './car/stores.ts';
 import { HOLD_MS, WarningHold } from './hold.ts';
 import { Motion, type Target } from './motion.ts';
-import { chooseScreen, type Screen } from './screen.ts';
+import { chooseScreen, showGearStrip, type Screen } from './screen.ts';
 import { createStore } from './store.ts';
 import { applyTheme } from './theme.ts';
 
@@ -13,6 +13,7 @@ export const screen = createStore<Screen>({
   lock: 'unknown',
   open: [],
   openText: null,
+  strip: false,
 });
 /** Whether a signalling lamp is lit at this moment. The arrow and the 3D lamp both follow it. */
 export const blinkOn = createStore(false);
@@ -90,7 +91,7 @@ function update() {
   target.night = state.night?.value ?? target.night;
   target.signal = state.signal?.value ?? 'off';
   target.warnings = held.warnings;
-  screen.set({ ...next, warnings: held.warnings });
+  screen.set({ ...next, warnings: held.warnings, strip: showGearStrip(state, screen.get().strip) });
   if (JSON.stringify(before) !== JSON.stringify(target) || lit !== next.open.join()) wake();
 }
 

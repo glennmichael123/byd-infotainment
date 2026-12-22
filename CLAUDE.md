@@ -8,7 +8,7 @@ A simple 3D cockpit app for a BYD Sealion 6 DM-i. The five screens in `web-ui` a
 2. Work through the issues in that order. Before starting one, check that everything under its "Needs first" line is done.
 3. On the Mac, stay with issues labelled `works on Mac`. The Android app can be looked at there in the `byd-cockpit` emulator, but without car data. Issues labelled `needs the car` can only be finished in the car.
 4. Read [docs/research.md](docs/research.md) before touching car data, cameras or blind spots. It says what is known and what is only a guess.
-5. The mockup in [design/mockup](design/mockup) is the approved look. Match it, except for the owner's later choices: the paint is Harbour Grey, not white; the battery sits beside P R N D, with the clock alone at the top right; the driving view is a bit further away, without the gray road and the blue path; and the gear strip has the letter R at the top and D at the bottom instead of arrows; the tyre card has a tyre icon instead of the words "Tyres psi"; and P R N D and the battery are a bit smaller. The README says how to run it.
+5. The mockup in [design/mockup](design/mockup) is the approved look. Match it, except for the owner's later choices: the paint is Harbour Grey, not white; the battery sits at the top right, left of the clock; the driving view is a bit further away, without the gray road and the blue path; and the gear strip has the letter R at the top and D at the bottom instead of arrows; the tyre card has a tyre icon instead of the words "Tyres psi"; and P R N D and the battery are a bit smaller. The README says how to run it.
 
 The owner chose to start the Android app before issue 2 was answered (22 December 2026). Issue 2 still decides whether the app can be installed in the car.
 
@@ -27,9 +27,10 @@ Run these in `web-ui`: `npm run dev`, `npm test`, `npm run test:screens`, `npm r
 - The app must work in split screen beside BYD's navigation. Narrow windows (`narrow` in `web-ui/src/layout.ts`) have their own places for a few parts. Full screen stays as it is.
 - One battery gauge: the plain average of battery and fuel percent. No separate fuel gauge. No km normally: a tap on the battery shows the battery km and the fuel km for 5 seconds.
 - No CPU or memory readout on the screens. It was removed on purpose.
-- The gear strip shows while the brake is pressed at 2 km/h or lower, and follows the real shifter: up for R, down for D. For show only, never a control.
+- The gear strip slides in below 15 km/h, and while parked with the brake pressed. It sits beside the speed, which moves over for it, with the acceleration line between them. It follows the real shifter: up for R, down for D. For show only, never a control.
 - Below 7 km/h the car is shown from above, for parking. With the left or right signal on it stays on the road, because the driver is waiting to turn, unless a parking sensor reports something near.
-- A padlock left of the clock shows locked or unlocked on every screen, and snaps shut when the doors lock. On the Parked screen an open window lights up light red, and the rear glass does for an open boot, with words under "Parked" saying which. For show only: never lock, unlock, open or close anything.
+- A thin line at the left edge beside the speed grows up while speeding up (black by day, white at night) and down in green while slowing down. It comes from how fast the speed changes.
+- A padlock above the car shows unlocked or unknown on every screen. When the doors lock it snaps shut and then goes away, so no padlock means locked. On the Parked screen an open window lights up light red, and the rear glass does for an open boot, with words under "Parked" saying which. For show only: never lock, unlock, open or close anything.
 - The road is only lane lines on the plain background, by the owner's choice: two lanes, a broken line between them that moves with the speed, a solid line at each side, no gray road and no blue path. The car always stands straight in the right lane. Bending the road, turning the car with the steering and changing lanes were all tried and removed on 23 December 2026, so ask before bringing any of it back. It is for show.
 - This is not a safety system. Testing never distracts the driver.
 - The repo is public. Never commit keys, the VIN, plate numbers, locations or other personal details.

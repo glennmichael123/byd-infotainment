@@ -3,13 +3,14 @@ import styles from './App.module.css';
 import { MusicCard, TyreCard, WheelLabels } from './ui/Cards.tsx';
 import { GearStrip } from './ui/GearStrip.tsx';
 import { Arrows, Messages } from './ui/Messages.tsx';
-import { Gear, Openings, Speed } from './ui/TopLeft.tsx';
-import { Battery } from './ui/Battery.tsx';
+import { EffortLine, Gear, Openings, Speed } from './ui/TopLeft.tsx';
 import { Clock } from './ui/Clock.tsx';
+import { Padlock } from './ui/Padlock.tsx';
 import ui from './ui/ui.module.css';
 import { useFit } from './ui/useFit.ts';
 import { Guard } from './scene/Guard.tsx';
 import { carStatus } from './scene/status.ts';
+import { screen } from './cockpit.ts';
 import { useStore } from './store.ts';
 import { hasWebGL2 } from './webgl.ts';
 
@@ -37,6 +38,7 @@ function CarMessage() {
 /** The cockpit. The numbers never wait for the 3D, and still show without it. */
 export function App() {
   const { ref, area } = useFit<HTMLElement>();
+  const strip = useStore(screen, (s) => s.strip);
   return (
     <>
       <main ref={ref} className={styles.screen} aria-label="Cockpit">
@@ -48,15 +50,16 @@ export function App() {
           </Guard>
         )}
         <div
-          className={`${styles.layout} ${area.narrow ? ui.narrow : ''}`}
+          className={`${styles.layout} ${area.narrow ? ui.narrow : ''} ${strip ? ui.withStrip : ''}`}
           style={{ width: area.width, height: area.height, transform: `scale(${area.scale})` }}
         >
           <CarMessage />
           <Gear />
+          <EffortLine />
           <Speed />
           <Openings />
           <GearStrip />
-          <Battery />
+          <Padlock narrow={area.narrow} />
           <Clock />
           <Arrows />
           <Messages />

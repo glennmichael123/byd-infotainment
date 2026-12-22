@@ -185,7 +185,7 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 - The wheels don't spin. Only the broken lane lines move, which keeps the app light.
 - One battery gauge shows the plain average of battery and fuel percent. Tapping it shows the distance for battery and for fuel, and they hide after 5 seconds (22 December 2026).
 - No CPU or memory line on the screens (removed 22 December 2026).
-- A slim gear strip shows while the brake is pressed at 2 km/h or lower. A small car slides up for Reverse and down for Drive, the way BYD's shifter moves. For show only (22 December 2026).
+- A slim gear strip shows below 15 km/h, and while parked with the brake pressed (changed 23 December 2026). A small car slides up for Reverse and down for Drive, the way BYD's shifter moves. For show only (22 December 2026).
 - No home button of our own.
 - When the car doesn't share a value, the screen says so. Unknown never looks like "clear".
 - React, TypeScript and React Three Fiber for the screens, inside a small Kotlin app.

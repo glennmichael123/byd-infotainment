@@ -46,6 +46,8 @@ for (const [width, height] of SIZES) {
         expect(a.right, a.name).toBeLessThanOrEqual(width);
         expect(a.bottom, a.name).toBeLessThanOrEqual(height);
         for (const b of all.slice(i + 1)) {
+          // The acceleration line lies on the edge of the gear strip on purpose.
+          if (/^_effort/.test(a.name) && /^_strip/.test(b.name)) continue;
           const apart = a.right <= b.left || b.right <= a.left || a.bottom <= b.top + 5 || b.bottom <= a.top + 5;
           expect(apart, `${screen}: "${a.name}" and "${b.name}"`).toBe(true);
         }
@@ -128,13 +130,12 @@ test('a tap on the battery shows both distances, and they hide after 5 seconds',
   await expect(ranges).toHaveCount(0);
 });
 
-test('the gear strip shows with the brake at a standstill, and follows the gear', async ({ page }) => {
+test('the gear strip shows below 15 km/h, and follows the gear', async ({ page }) => {
   await open(page, 'driving-day');
   const strip = page.getByTestId('strip');
   const set = (car: object) => page.evaluate((c) => window.simulator!.change(c, true), car);
-  await set({ brake: true });
   await expect(strip).toBeHidden(); // 42 km/h
-  await set({ speedKmh: 2 });
+  await set({ speedKmh: 14, brake: true });
   await expect(strip).toBeVisible();
   const tops: number[] = [];
   for (const gear of ['P', 'R', 'N', 'D']) {
@@ -144,9 +145,7 @@ test('the gear strip shows with the brake at a standstill, and follows the gear'
   }
   // Park, Reverse is up, Neutral is back in the middle, and Drive is down, like the real shifter.
   expect(tops.map((top) => Math.round(top - tops[0]!))).toEqual([0, -124, 0, 144]);
-  await set({ brake: false });
-  await expect(strip).toBeHidden();
-  await set({ brake: null });
+  await set({ speedKmh: 20 });
   await expect(strip).toBeHidden();
 });
 

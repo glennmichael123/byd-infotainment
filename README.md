@@ -36,8 +36,8 @@ Only lint runs on GitHub. The tests are there to run by hand when they help.
 The keyboard drives a made-up car. This is only there while developing.
 
 - Hold **W** to accelerate and **S** to brake. With neither pressed the car slowly loses speed.
-- Once the car has stopped, the brake stays down until you tap it or press the accelerator. The gear strip appears: slide its small car up for R, down for D, or to the middle for P. A tap in the middle swaps P and N. In the car the strip can't be touched.
-- The made-up doors lock at 20 km/h and unlock in P, so you can see the padlock beside the clock snap shut. Tap the padlock to lock or unlock by hand.
+- Once the car has stopped, the brake stays down until you tap it or press the accelerator. Slide the small car on the gear strip up for R, down for D, or to the middle for P. A tap in the middle swaps P and N. In the car the strip can't be touched.
+- The made-up doors lock at 20 km/h and unlock in P, so you can see the padlock above the car snap shut and go away. Tap that place to lock or unlock by hand.
 - Press **J** to signal left and **L** to signal right. The same key again turns it off.
 - Press **C** on the keyboard for everything else, and again to hide it. Pick one of the five screens, or **Play all**. `?screen=parked` in the address opens one directly.
 - Those controls also change every value, or make it unknown, and show what the drawing costs.

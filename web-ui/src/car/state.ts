@@ -37,7 +37,7 @@ export interface CarState {
   windowsOpen: Reading<Record<Corner, boolean | null>>;
   bootOpen: Reading<boolean>;
   night: Reading<boolean>;
-  /** true = the brake pedal is pressed. Only used to show the gear strip. */
+  /** true = the brake pedal is pressed. Only used to show the gear strip while parked. */
   brake: Reading<boolean>;
 }
 

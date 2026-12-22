@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { hour12 } from '../car/stores.ts';
 import { useStore } from '../store.ts';
 import { clockText } from './format.ts';
-import { Padlock } from './Padlock.tsx';
+import { Battery } from './Battery.tsx';
 import styles from './ui.module.css';
 
-/** The clock, with the padlock on its left. */
+/** The clock, with the battery on its left. */
 export function Clock() {
   const twelve = useStore(hour12, (h) => h);
   const [now, setNow] = useState(() => new Date());
@@ -29,7 +29,7 @@ export function Clock() {
   }, []);
   return (
     <div className={styles.topRight}>
-      <Padlock />
+      <Battery />
       <div className={styles.clock} data-testid="clock">
         {clockText(now, twelve)}
       </div>

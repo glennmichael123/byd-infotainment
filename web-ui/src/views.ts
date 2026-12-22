@@ -95,3 +95,18 @@ export const WHEELS: Record<Tyre, Vec3> = {
   rl: [0.804, 0.368, -1.361],
   rr: [-0.804, 0.368, -1.361],
 };
+
+/** Along the middle of the car, from the front bumper over the bonnet and roof to the back. */
+const OUTLINE: Vec3[] = [
+  [0, 0.75, 2.38],
+  [0, 1.05, 1.8],
+  [0, 1.62, 0.5],
+  [0, 1.68, -0.2],
+  [0, 1.62, -1.4],
+];
+
+/** The highest point of the car on the screen, in layout pixels from the middle of the area. */
+export function aboveCar(view: Pose, narrow: boolean): { x: number; y: number } {
+  const y = Math.min(...OUTLINE.map((point) => project(point, view).y));
+  return { x: project([0, 1.68, 0], view).x + (narrow ? view.aside : 0), y };
+}

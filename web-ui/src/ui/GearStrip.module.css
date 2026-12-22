@@ -1,8 +1,8 @@
-/* A slim dotted track between the speed and the music card, 500 px high. */
+/* A slim dotted track beside the speed, which moves over for it. 500 px high. */
 .strip {
   position: absolute;
   left: 24px;
-  top: calc(50% - 190px);
+  top: 96px;
   width: 80px;
   height: 500px;
   border-right: 2px solid var(--panel);

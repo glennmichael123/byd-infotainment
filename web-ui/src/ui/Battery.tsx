@@ -9,7 +9,7 @@ const RANGE_SHOWN_MS = 5000;
 
 const Km = ({ value }: { value: number | null }) => <>{value === null ? DASH : Math.round(value)} km</>;
 
-/** Battery and fuel as one gauge, beside the gear. A tap shows how far each one goes, on its right, for 5 seconds. */
+/** Battery and fuel as one gauge, beside the clock. A tap shows how far each one goes, on its left, for 5 seconds. */
 export function Battery() {
   const percent = useStore(car, (c) => energyPercent(c));
   const electric = useStore(car, (c) => c.electricRangeKm?.value ?? null);
@@ -24,17 +24,6 @@ export function Battery() {
   const label = percent === null ? 'level unknown' : `${percent} percent`;
   return (
     <div className={styles.energy}>
-      <button
-        type="button"
-        className={styles.battery}
-        aria-label={`Battery and fuel together: ${label}. Show distances`}
-        aria-expanded={open}
-        data-testid="battery"
-        onClick={() => setOpen(!open)}
-      >
-        <b>{percent ?? DASH}%</b>
-        <BatteryIcon percent={percent ?? 0} />
-      </button>
       {open && (
         <div className={`${styles.ranges} ${styles.appear}`} role="status" data-testid="ranges">
           <span role="img" aria-label="Battery">
@@ -48,6 +37,17 @@ export function Battery() {
           <Km value={fuel} />
         </div>
       )}
+      <button
+        type="button"
+        className={styles.battery}
+        aria-label={`Battery and fuel together: ${label}. Show distances`}
+        aria-expanded={open}
+        data-testid="battery"
+        onClick={() => setOpen(!open)}
+      >
+        <b>{percent ?? DASH}%</b>
+        <BatteryIcon percent={percent ?? 0} />
+      </button>
     </div>
   );
 }

@@ -108,17 +108,17 @@ describe('parking messages', () => {
 
 describe('gear strip', () => {
   const brake = { brake: read(true) };
-  it.each<[string, CarState, boolean]>([
-    ['stopped with the brake', car('D', 0, brake), true],
-    ['2 km/h exactly', car('N', 2, brake), true],
-    ['just above 2 km/h', car('D', 2.1, brake), false],
-    ['rolling back in R', car('R', 1, brake), true],
-    ['parked with the brake', car('P', 0, brake), true],
-    ['parked, speed unknown', car('P', null, brake), true],
-    ['brake not pressed', car('D', 0, { brake: read(false) }), false],
-    ['brake unknown', car('D', 0), false],
-    ['speed unknown', car('D', null, brake), false],
-    ['a GPS speed', car('D', 0, { ...brake, speedFromGps: true }), false],
-    ['gear unknown', car(null, 0, brake), true],
-  ])('%s', (_, state, shown) => expect(showGearStrip(state)).toBe(shown));
+  it.each<[string, CarState, boolean, boolean]>([
+    ['stopped', car('D', 0), false, true],
+    ['just below 15 km/h', car('D', 14.9), false, true],
+    ['15 km/h, speeding up or slowing down', car('D', 15), false, false],
+    ['still there at 17 km/h', car('D', 17), true, true],
+    ['gone above 17 km/h', car('D', 17.1), true, false],
+    ['reversing', car('R', 3), false, true],
+    ['parked', car('P', 0), true, false],
+    ['parked with the brake', car('P', 0, brake), false, true],
+    ['parked with the brake, speed unknown', car('P', null, brake), false, true],
+    ['speed unknown', car('D', null, brake), true, false],
+    ['gear unknown', car(null, 0), false, true],
+  ])('%s', (_, state, was, shown) => expect(showGearStrip(state, was)).toBe(shown));
 });

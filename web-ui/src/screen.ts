@@ -11,12 +11,14 @@ export interface Screen {
   warnings: Warnings;
   /** Shown when some or all corners are unknown, so silence is never taken for "clear". */
   notice: string | null;
-  /** The padlock beside the clock, on every screen. */
+  /** The padlock above the car, on every screen. */
   lock: Lock;
   /** Windows and boot that are surely open, whose glass lights up. Only while parked. */
   open: readonly Glass[];
   /** The same in words, one line each, because the left side is out of sight. null = nothing to say. */
   openText: string | null;
+  /** The gear strip. */
+  strip: boolean;
 }
 
 /** Below this the car is shown from above. It goes back to the road only above the second. */
@@ -75,7 +77,7 @@ function openings(car: CarState): Pick<Screen, 'open' | 'openText'> {
 }
 
 /** The car data and the view showing now go in, and what to show comes out. */
-export function chooseScreen(car: CarState, current: View | null): Screen {
+export function chooseScreen(car: CarState, current: View | null): Omit<Screen, 'strip'> {
   const view = chooseView(car, current);
   const lock = lockState(car);
   if (view === 'parked') return { view, warnings: {}, notice: null, lock, ...openings(car) };
@@ -99,16 +101,14 @@ export function chooseScreen(car: CarState, current: View | null): Screen {
   return { view, warnings, notice, ...notParked };
 }
 
-/** The gear strip shows at this speed or lower. */
-const STRIP_KMH = 2;
+/** The gear strip shows below this speed. It goes away only above the second, so it doesn't flicker. */
+const STRIP_KMH = 15;
+const STRIP_GONE_KMH = 17;
 
-/**
- * Whether to show the gear strip: the brake is pressed and the car is stopped or nearly
- * so. If either is unknown it stays hidden, because the small P R N D is always there.
- */
-export function showGearStrip(car: CarState): boolean {
-  if (car.brake?.value !== true) return false;
-  if (car.gear?.value === 'P') return true;
-  // A GPS speed lags too much to say the car has stopped.
-  return car.speedKmh !== null && !car.speedFromGps && car.speedKmh.value <= STRIP_KMH;
+/** Whether to show the gear strip: while the car is slow, or parked with the brake pressed, ready to go. */
+export function showGearStrip(car: CarState, shown: boolean): boolean {
+  if (car.gear?.value === 'P') return car.brake?.value === true;
+  const speed = car.speedKmh?.value;
+  // Unknown stays hidden, because the small P R N D is always there.
+  return speed !== undefined && (speed < STRIP_KMH || (shown && speed <= STRIP_GONE_KMH));
 }
