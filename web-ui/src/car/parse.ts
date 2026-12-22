@@ -38,7 +38,6 @@ function carState(v: Fields, now: number): CarState {
     speedKmh: reading(v.speedKmh, now, between(0, 400)),
     // If the sender didn't say, don't trust the speed to choose the view.
     speedFromGps: v.speedFromGps !== false,
-    steeringDeg: reading(v.steeringDeg, now, between(-780, 780)),
     batteryPercent: reading(v.batteryPercent, now, percent),
     electricRangeKm: reading(v.electricRangeKm, now, km),
     fuelPercent: reading(v.fuelPercent, now, percent),

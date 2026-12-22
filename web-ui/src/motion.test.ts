@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Motion, type Target } from './motion.ts';
 import { cameraPosition, VIEWS } from './views.ts';
 
-const DRIVING: Target = { speedKmh: 36, steeringDeg: 0, view: 'road', night: false, signal: 'off', warnings: {} };
+const DRIVING: Target = { speedKmh: 36, view: 'road', night: false, signal: 'off', warnings: {} };
 const STOPPED: Target = { ...DRIVING, speedKmh: 0 };
 const run = (m: Motion, seconds: number, target: Target, dt = 1 / 30, each?: () => void) => {
   for (let i = 0; i < Math.round(seconds / dt); i++) {
@@ -38,77 +38,6 @@ describe('driving', () => {
       const before = m.roadOffset;
       expect(m.step(1 / 30, { ...DRIVING, speedKmh })).toBe(false);
       expect(m.roadOffset).toBe(before);
-    }
-  });
-
-  const steer = (m: Motion, target: Partial<Target>, wheel: (t: number) => number, seconds = 5) => {
-    let t = 0;
-    const seen = { heading: 0, aside: 0, lines: 1 };
-    for (; t < seconds; t += 1 / 30) {
-      m.step(1 / 30, { ...DRIVING, ...target, steeringDeg: wheel(t) });
-      if (Math.abs(m.heading) > Math.abs(seen.heading)) seen.heading = m.heading;
-      if (Math.abs(m.aside) > Math.abs(seen.aside)) seen.aside = m.aside;
-      seen.lines = Math.min(seen.lines, m.lines);
-    }
-    return seen;
-  };
-  /** One way, back the other way, and straight again. */
-  const swerve = (deg: number, half: number) => (t: number) =>
-    t < 2 * half ? deg * Math.sin((t / half) * Math.PI) : 0;
-
-  it('overtakes in the left lane, and stays there until it steers back', () => {
-    const m = started(DRIVING);
-    steer(m, { speedKmh: 80 }, swerve(-17, 1.3), 10);
-    expect(m.aside).toBeCloseTo(3.7, 1);
-    steer(m, { speedKmh: 80 }, swerve(17, 1.3), 10);
-    expect(m.aside).toBeCloseTo(0, 1);
-  });
-
-  it('crosses within 2 seconds on a firm turn of the wheel, even if it is held', () => {
-    const m = started(DRIVING);
-    steer(m, { speedKmh: 42 }, () => -80, 1.8);
-    expect(m.aside).toBeGreaterThan(3.3);
-  });
-
-  it('goes back right without a pause, with the wheel a little off, or with the signal left on', () => {
-    const across = (t: number) => (t < 1.2 ? -80 : t < 2.6 ? 80 : 0);
-    const off = (t: number) => (t < 1.2 ? -80 : t < 4 ? -3 : t < 4.8 ? 80 : 0);
-    for (const wheel of [across, off])
-      for (const signal of ['off', 'left'] as const) {
-        const m = started(DRIVING);
-        expect(steer(m, { speedKmh: 42, signal }, wheel, 9).aside).toBeGreaterThan(3);
-        expect(m.aside).toBeCloseTo(0, 1);
-      }
-  });
-
-  it('crosses on a smaller swerve with the signal on, and never past the solid lines', () => {
-    const small = swerve(-7, 1.1);
-    expect(steer(started(DRIVING), { speedKmh: 80 }, small).aside).toBeLessThan(1);
-    expect(steer(started(DRIVING), { speedKmh: 80, signal: 'left' }, small).aside).toBeGreaterThan(3);
-    expect(steer(started(DRIVING), { speedKmh: 80, signal: 'right' }, () => 80).aside).toBeGreaterThan(-1);
-  });
-
-  it('stays in its lane in a bend, and for small corrections', () => {
-    const bend = (t: number) => (t < 8 ? -6 * Math.min(1, t) : 0);
-    expect(steer(started(DRIVING), { speedKmh: 100 }, bend, 12).aside).toBeLessThan(1);
-    expect(steer(started(DRIVING), { speedKmh: 100 }, (t) => 2.5 * Math.sin(t * 2), 12).aside).toBeLessThan(1);
-  });
-
-  it('leaves the lines for a side turn, and ends straight on new ones', () => {
-    const m = started({ ...DRIVING, speedKmh: 20 });
-    const seen = steer(m, { speedKmh: 20, signal: 'right' }, (t) => (t < 3.6 ? 200 * Math.min(1, t, 3.6 - t) : 0), 14);
-    expect(seen.lines).toBe(0);
-    expect(seen.heading).toBeLessThan(-1);
-    expect(m).toMatchObject({ heading: 0, roadTurn: 0, lines: 1 });
-    // Too fast for a side turn.
-    expect(steer(started(DRIVING), { speedKmh: 42 }, (t) => (t < 3.6 ? 200 : 0), 8).lines).toBe(1);
-  });
-
-  it('stands straight when stopped, or when the angle or speed is unknown', () => {
-    for (const target of [{ speedKmh: 0 }, { speedKmh: null }, { steeringDeg: null }]) {
-      const m = started({ ...DRIVING, ...target });
-      run(m, 3, { ...DRIVING, steeringDeg: 90, ...target });
-      expect(m).toMatchObject({ heading: 0, aside: 0 });
     }
   });
 
@@ -220,7 +149,6 @@ describe('less motion', () => {
     const m = started(DRIVING);
     const target: Target = {
       speedKmh: 3,
-      steeringDeg: 0,
       view: 'above',
       night: true,
       signal: 'left',

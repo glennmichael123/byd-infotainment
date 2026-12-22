@@ -1,9 +1,8 @@
 import { Color, Mesh, PlaneGeometry, Scene, ShaderMaterial, type IUniform } from 'three';
 import { CORNERS } from '../car/state.ts';
-import { LANE_M } from '../laneMotion.ts';
 import { DASH_REPEAT_M, type Motion } from '../motion.ts';
 
-/** Shared by all the shaders below. x is across the shape and z is along it, in metres from what it turns around. */
+/** Shared by all the shaders below. x is across the shape and z is along it, in metres from the middle of the car. */
 const VERTEX = `
 uniform float ahead;
 varying vec2 p;
@@ -16,7 +15,7 @@ varying vec2 p;
 uniform float night;
 float down(float a, float b, float x) { return 1. - smoothstep(a, b, x); }`;
 
-/** The faint pool of headlight. It goes where the car points. */
+/** The faint pool of headlight. */
 const HEADLIGHT = `
 uniform float opacity;
 void main() {
@@ -25,13 +24,15 @@ void main() {
   gl_FragColor = vec4(.93, .96, .86, pool * down(9., 12., abs(p.x)) * night * .14 * opacity);
 }`;
 
+/** From one lane line to the next, in metres. */
+const LANE_M = 3.7;
 /**
  * Lane lines on the plain background, for show: the car doesn't tell us where the real ones are.
- * Two lanes, with a broken line between them and a solid one at each side. The car normally
- * drives in the right lane, in the middle of the screen. Left is above 0.
+ * Two lanes, with a broken line between them and a solid one at each side. The car is in
+ * the right lane, in the middle of the screen. Left is above 0.
  */
 const ROAD = `
-uniform float opacity, offset, turned;
+uniform float opacity, offset;
 // 1 inside a line. Its edge is never sharper than a pixel, so far lines don't shimmer.
 float line(float middle) {
   float e = max(.015, fwidth(p.x) * .75);
@@ -45,9 +46,7 @@ void main() {
   float side = max(line(${-LANE_M / 2}), line(${LANE_M * 1.5}));
   float lines = max(line(${LANE_M / 2}) * dash, side * .6);
   vec3 c = mix(vec3(.56, .6, .64), vec3(.56, .61, .65), night);
-  // Its near end is out of sight, except while the road is turned.
-  float near = mix(1., smoothstep(-12., -4., p.y), turned);
-  gl_FragColor = vec4(c, lines * near * down(18., 84., p.y) * opacity);
+  gl_FragColor = vec4(c, lines * down(18., 84., p.y) * opacity);
 }`;
 
 const PLAIN = `
@@ -96,9 +95,7 @@ export function createGround() {
   const night = uniform(0);
   const roadOpacity = uniform(1);
   const plainOpacity = uniform(0);
-  const lineOpacity = uniform(1);
   const offset = uniform(0);
-  const turned = uniform(0);
   const strength = uniform([0, 0, 0, 0]);
   const red = uniform([0, 0, 0, 0]);
 
@@ -116,8 +113,7 @@ export function createGround() {
         fragmentShader: HELPERS + body,
       }),
     );
-    // Flat first, and then turned on the ground.
-    mesh.rotation.set(-Math.PI / 2, 0, 0, 'YXZ');
+    mesh.rotation.x = -Math.PI / 2;
     mesh.position.z = z;
     mesh.renderOrder = order++;
     mesh.updateMatrixWorld();
@@ -125,18 +121,10 @@ export function createGround() {
     scene.add(mesh);
     return mesh;
   };
-  /** Turns a shape around the middle of the car, and moves it aside. */
-  const turn = (mesh: Mesh, ahead: number, angle: number, aside: number) => {
-    if (mesh.rotation.y === angle && mesh.position.x === aside + ahead * Math.sin(angle)) return;
-    mesh.rotation.y = angle;
-    mesh.position.x = aside + ahead * Math.sin(angle);
-    mesh.position.z = ahead * Math.cos(angle);
-    mesh.updateMatrix();
-  };
   const light = flat(24, 32, 18, HEADLIGHT, { opacity: roadOpacity });
-  const road = flat(14.8, 104, 39, ROAD, { opacity: lineOpacity, offset, turned });
+  const road = flat(14.8, 104, 39, ROAD, { opacity: roadOpacity, offset });
   const plain = flat(13, 13, 0, PLAIN, { opacity: plainOpacity });
-  const shadow = flat(5.2, 7.2, 0, CONTACT_SHADOW);
+  flat(5.2, 7.2, 0, CONTACT_SHADOW);
   const glow = flat(12, 12, 0, GLOW, { strength, red });
 
   const day = new Color('#eceff2');
@@ -149,14 +137,9 @@ export function createGround() {
       background.lerpColors(day, dark, motion.night);
       roadOpacity.value = motion.road;
       plainOpacity.value = 1 - motion.road;
-      lineOpacity.value = motion.lines;
       offset.value = motion.roadOffset;
-      turned.value = Math.min(1, Math.abs(motion.roadTurn) * 4);
-      turn(light, 18, motion.heading, motion.aside);
-      turn(road, 39, motion.roadTurn, 0);
-      turn(shadow, 0, motion.heading, motion.aside);
       light.visible = motion.road > 0 && motion.night > 0;
-      road.visible = motion.lines > 0;
+      road.visible = motion.road > 0;
       plain.visible = motion.road < 1;
       glow.visible = false;
       CORNERS.forEach((corner, i) => {

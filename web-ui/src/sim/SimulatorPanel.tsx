@@ -19,7 +19,6 @@ import {
 } from './simulator.ts';
 import { Pedals } from './Pedals.tsx';
 import { ShiftBySliding } from './ShiftBySliding.tsx';
-import { SteeringWheel } from './SteeringWheel.tsx';
 import styles from './SimulatorPanel.module.css';
 
 const UNKNOWN = 'unknown';
@@ -178,14 +177,6 @@ export default function SimulatorPanel() {
                 onChange={(e) => change({ speedFromGps: e.target.checked })}
               />
             </label>
-            <label>
-              Steering unknown
-              <input
-                type="checkbox"
-                checked={s.steeringDeg === null}
-                onChange={(e) => change({ steeringDeg: e.target.checked ? null : 0 })}
-              />
-            </label>
             <Choice
               label="Light"
               value={s.night === null ? null : s.night ? 'night' : 'day'}
@@ -286,7 +277,6 @@ export default function SimulatorPanel() {
           </div>
         </div>
       )}
-      <SteeringWheel />
       <Pedals />
       <ShiftBySliding />
     </aside>

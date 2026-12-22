@@ -19,8 +19,6 @@ export class Stage {
   private left = false;
   private right = false;
   private lit = '';
-  private heading = 0;
-  private aside = 0;
   private stale = true;
 
   constructor(
@@ -53,26 +51,13 @@ export class Stage {
       this.stale = true;
     }
     const lit = open.join();
-    // In steps too small to see, so the last bit of a turn doesn't draw the car again and again.
-    const heading = Math.round(motion.heading * 400) / 400;
-    const aside = Math.round(motion.aside * 200) / 200;
-    if (
-      this.stale ||
-      motion.night !== this.night ||
-      left !== this.left ||
-      right !== this.right ||
-      lit !== this.lit ||
-      heading !== this.heading ||
-      aside !== this.aside
-    ) {
+    if (this.stale || motion.night !== this.night || left !== this.left || right !== this.right || lit !== this.lit) {
       this.stale = false;
       this.night = motion.night;
       this.left = left;
       this.right = right;
       this.lit = lit;
-      this.heading = heading;
-      this.aside = aside;
-      this.car.draw(renderer, camera, frame, motion.night, left, right, open, heading, aside);
+      this.car.draw(renderer, camera, frame, motion.night, left, right, open);
       cost.carDraws++;
     }
     this.ground.update(motion);
