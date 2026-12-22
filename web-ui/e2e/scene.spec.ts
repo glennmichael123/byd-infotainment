@@ -73,6 +73,25 @@ test.describe('moving', () => {
     expect(calls).toBeLessThanOrEqual(6);
   });
 
+  test('slow frames lower the number of pixels, and the screen stays right', async ({ page }) => {
+    // Make every frame take 60 ms.
+    await page.addInitScript(() => {
+      const real = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (callback) =>
+        real((time) => {
+          const until = performance.now() + 60;
+          while (performance.now() < until);
+          callback(time);
+        });
+    });
+    await page.goto('/?screen=driving-day');
+    const canvas = page.locator('main canvas');
+    await expect(canvas).toHaveAttribute('width', '1920');
+    await expect.poll(async () => (await cost(page)).level, { timeout: 20_000 }).toBeGreaterThanOrEqual(1);
+    await expect(canvas).toHaveAttribute('width', /^(1536|1248)$/);
+    expect((await canvas.boundingBox())!.width).toBe(1920);
+  });
+
   test('driving, slowing down, parking and turning back halfway ends in the right place', async ({ page }) => {
     await page.goto('/?screen=driving-day');
     await page.getByTestId('loading').waitFor({ state: 'detached' });

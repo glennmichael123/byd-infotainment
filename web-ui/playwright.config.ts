@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
+// GitHub's computers have no graphics chip, so the 3D is drawn very slowly there.
+const slow = !!process.env.CI;
 const url = 'http://localhost:5199';
 
 // The development server, because the production build has no simulator. One that is
@@ -7,11 +9,11 @@ const url = 'http://localhost:5199';
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  workers: 4,
-  timeout: 30_000,
+  workers: slow ? 2 : 4,
+  timeout: slow ? 120_000 : 30_000,
   snapshotPathTemplate: '{testDir}/approved/{platform}/{arg}{ext}',
   // Small differences are fine. A label moved by a few pixels is not.
-  expect: { toHaveScreenshot: { maxDiffPixels: 150 } },
+  expect: { timeout: slow ? 30_000 : 5_000, toHaveScreenshot: { maxDiffPixels: 150 } },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: url,

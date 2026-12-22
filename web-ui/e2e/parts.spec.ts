@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './open.ts';
+import { open, without3D } from './open.ts';
+
+test.beforeEach(({ page }) => without3D(page));
 
 const SIZES = [
   [1920, 1080],

@@ -1,6 +1,17 @@
 import type { Page } from '@playwright/test';
 import type { PresetName, SimCar } from '../src/sim/simulator.ts';
 
+/** Leaves out the 3D, for tests about everything else. It is far slower to draw than the rest. */
+export const without3D = (page: Page) =>
+  page.route('**/scene/CarView.tsx*', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `import { carStatus } from '/src/scene/status.ts';
+        carStatus.set({ state: 'ready' });
+        export default () => null;`,
+    }),
+  );
+
 /** Opens a screen with the clock fixed and the development panel hidden. */
 export async function open(page: Page, screen: PresetName, car?: Partial<SimCar>) {
   await page.clock.setFixedTime(
