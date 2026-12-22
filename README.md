@@ -4,7 +4,7 @@ A simple 3D cockpit app for the BYD Sealion 6 DM-i. The design is done and the w
 
 ## Moving mockup
 
-`design/mockup` holds the mockup of all five screens. Every value in it is a sample.
+`design/mockup` holds the mockup of all five screens. Every value in it is a sample. [Pictures of each screen](design/screens) are in `design/screens`.
 
 To run it, start a small web server in that folder:
 
@@ -31,8 +31,10 @@ Other scripts: `build`, `preview`, `typecheck`, `lint` and `test`. The build tar
 
 [Where we left off](docs/research.md) covers what we know, what is still unproven, and what to check in the car next.
 
-## Credits
+## Credits and licences
 
-The car in `design/mockup/car.glb` is based on [2024 BYD Seal U DM-i](https://sketchfab.com/3d-models/2024-byd-seal-u-dm-i-e3a2ef09dcc547ccafe1687328ec05f0) by Ddiaz Design, licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). It was simplified and repainted for this project. The changed model is shared under the same licence, so it cannot be used commercially.
+- **Car model:** based on [2024 BYD Seal U DM-i](https://sketchfab.com/3d-models/2024-byd-seal-u-dm-i-e3a2ef09dcc547ccafe1687328ec05f0) by Ddiaz Design, licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). It was simplified and repainted, and it cannot be used commercially. Selling the app would need a different model. See [the full credits](design/mockup/CREDITS.md).
+- **Font:** [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License 1.1.
+- **Code:** no licence has been chosen yet, so nobody else may reuse it for now. Whatever is chosen will not cover the car model, pictures of the car model, or the font.
 
 This is an unofficial project, not connected to BYD.
