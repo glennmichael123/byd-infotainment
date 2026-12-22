@@ -9,6 +9,7 @@ export async function open(page: Page, screen: PresetName, car?: Partial<SimCar>
   await page.goto(`/?screen=${screen}`);
   await page.getByTestId('simulator').waitFor();
   await page.addStyleTag({ content: '[data-testid=simulator] { display: none }' });
+  await page.getByTestId('loading').waitFor({ state: 'detached' });
   if (car) await page.evaluate((part) => window.simulator!.change(part, true), car);
   await page.evaluate(async () => {
     await document.fonts.ready;

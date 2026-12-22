@@ -67,6 +67,11 @@ export class Motion {
     return this.night >= THEME_SWITCH;
   }
 
+  /** The next step goes straight to its target, as at the start. */
+  snap() {
+    this.started = false;
+  }
+
   /** `calm` = the system asks for less motion: changes happen at once and the road is still. */
   step(dt: number, target: Target, calm = false): boolean {
     const snap = calm || !this.started;

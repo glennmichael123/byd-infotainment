@@ -14,9 +14,10 @@ export const arrived = createStore(true);
 export const motion = new Motion();
 
 const FRAME_MS = 1000 / 30;
-const frameListeners = new Set<() => void>();
+type FrameListener = (moving: boolean) => void;
+const frameListeners = new Set<FrameListener>();
 /** Called after each step, at most 30 times a second, and only while something changes. */
-export function onFrame(listener: () => void) {
+export function onFrame(listener: FrameListener) {
   frameListeners.add(listener);
   return () => void frameListeners.delete(listener);
 }
@@ -28,15 +29,16 @@ let frame = 0;
 let last: number | null = null;
 let holdTimer: ReturnType<typeof setTimeout> | undefined;
 let nightText: boolean | null = null;
+let heardGear = false;
 
-function publish() {
+function publish(moving: boolean) {
   blinkOn.set(motion.blinkOn);
   arrived.set(motion.arrived);
   if (motion.nightText !== nightText) {
     nightText = motion.nightText;
     applyTheme(nightText ? 'night' : 'day');
   }
-  frameListeners.forEach((listener) => listener());
+  frameListeners.forEach((listener) => listener(moving));
 }
 
 function tick(now: number) {
@@ -50,7 +52,7 @@ function tick(now: number) {
   const dt = last === null ? 1 / 30 : Math.min(0.25, (now - last) / 1000);
   const moving = motion.step(dt, target, calm.matches);
   last = moving ? now : null;
-  publish();
+  publish(moving);
   if (moving) frame = requestAnimationFrame(tick);
 }
 
@@ -67,6 +69,12 @@ function update() {
   clearTimeout(holdTimer);
   if (held.holding) holdTimer = setTimeout(update, HOLD_MS);
 
+  // The first data from the car opens the right screen directly, instead of moving there.
+  if (!heardGear && state.gear) {
+    heardGear = true;
+    motion.snap();
+  }
+
   const before = { ...target };
   target.speedKmh = state.speedKmh?.value ?? null;
   target.view = next.view;
@@ -82,7 +90,7 @@ export function startCockpit() {
   // Settle on the first screen before anything is drawn, so nothing slides in at the start.
   update();
   motion.step(0, target, calm.matches);
-  publish();
+  publish(false);
   car.subscribe(update);
   calm.addEventListener('change', wake);
 }

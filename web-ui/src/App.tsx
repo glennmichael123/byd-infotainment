@@ -5,11 +5,31 @@ import { Arrows, Messages } from './ui/Messages.tsx';
 import { Gear, Speed } from './ui/TopLeft.tsx';
 import { Battery, Clock } from './ui/TopRight.tsx';
 import { useFit } from './ui/useFit.ts';
+import { Guard } from './scene/Guard.tsx';
+import { carStatus } from './scene/status.ts';
+import { useStore } from './store.ts';
 import { hasWebGL2 } from './webgl.ts';
 
 const can3D = hasWebGL2();
+// In its own file, so the numbers never wait for the 3D code.
+const CarView = lazy(() => import('./scene/CarView.tsx'));
 // Only while developing. The production build has no simulator code.
 const SimulatorPanel = import.meta.env.DEV ? lazy(() => import('./sim/SimulatorPanel.tsx')) : null;
+
+function CarMessage() {
+  const status = useStore(carStatus, (s) => s);
+  if (can3D && status.state === 'ready') return null;
+  const text = !can3D
+    ? "The 3D car can't be shown on this screen."
+    : status.state === 'failed'
+      ? "The 3D car couldn't load."
+      : `Loading your car${status.state === 'loading' && status.percent !== null ? `, ${status.percent}%` : ''}`;
+  return (
+    <p className={styles.no3d} data-testid={can3D && status.state === 'loading' ? 'loading' : 'no3d'}>
+      {text}
+    </p>
+  );
+}
 
 /** The cockpit. The numbers never wait for the 3D, and still show without it. */
 export function App() {
@@ -17,11 +37,18 @@ export function App() {
   return (
     <>
       <main ref={ref} className={styles.screen} aria-label="Cockpit">
+        {can3D && (
+          <Guard>
+            <Suspense fallback={null}>
+              <CarView />
+            </Suspense>
+          </Guard>
+        )}
         <div
           className={styles.layout}
           style={{ width: area.width, height: area.height, transform: `scale(${area.scale})` }}
         >
-          {!can3D && <p className={styles.no3d}>The 3D car can't be shown on this screen.</p>}
+          <CarMessage />
           <Gear />
           <Speed />
           <Battery />

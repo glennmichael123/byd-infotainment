@@ -1,5 +1,6 @@
 import { onCommand, receive } from '../car/stores.ts';
 import type { CarState, Corner, Gear, Music, Near, Signal, Tyre } from '../car/state.ts';
+import type { cost } from '../scene/status.ts';
 import { createStore } from '../store.ts';
 
 /** A made-up car for working on a Mac. null = the car doesn't say. Development only. */
@@ -57,7 +58,7 @@ export const playing = createStore(false);
 // So tests can set any value: simulator.change({ speedKmh: null }, true)
 declare global {
   interface Window {
-    simulator?: { change: typeof change; choose: typeof choose };
+    simulator?: { change: typeof change; choose: typeof choose; cost: typeof cost };
   }
 }
 

@@ -79,6 +79,13 @@ describe('camera', () => {
   });
 });
 
+it('goes straight to the first screen when told to', () => {
+  const m = started(DRIVING);
+  m.snap();
+  expect(m.step(1 / 30, { ...STOPPED, view: 'parked', night: true })).toBe(false);
+  expect(m).toMatchObject({ arrived: true, pose: VIEWS.parked, night: 1, road: 0, speedKmh: 0 });
+});
+
 describe('warnings', () => {
   const warn = (level: 'close' | 'veryClose'): Target => ({
     ...STOPPED,

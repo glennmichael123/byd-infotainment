@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CORNERS, TYRES, type Gear, type Near, type Signal } from '../car/state.ts';
+import { cost } from '../scene/status.ts';
 import { useStore } from '../store.ts';
 import {
   BASE,
@@ -86,9 +87,32 @@ const GEARS: Gear[] = ['P', 'R', 'N', 'D'];
 const SIGNALS: Signal[] = ['off', 'left', 'right', 'hazard'];
 const NEAR: Near[] = ['clear', 'close', 'veryClose', 'unknown'];
 
+/** What the drawing costs right now. On this computer, so it says nothing about the car. */
+function Cost() {
+  const [text, setText] = useState('');
+  useEffect(() => {
+    let last = { ...cost };
+    const timer = setInterval(() => {
+      const heap = (performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize;
+      setText(
+        [
+          `${cost.frames - last.frames} frames a second`,
+          `car drawn ${cost.carDraws - last.carDraws} times`,
+          `last frame ${cost.frameMs.toFixed(1)} ms, ${cost.calls} draw calls, ${cost.triangles} triangles`,
+          `script memory ${heap ? Math.round(heap / 1e6) : '?'} MB`,
+          `quality step ${cost.level}`,
+        ].join(' · '),
+      );
+      last = { ...cost };
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <div className={styles.row}>{text}</div>;
+}
+
 export default function SimulatorPanel() {
   useEffect(() => {
-    window.simulator = { change, choose };
+    window.simulator = { change, choose, cost };
     return startSimulator();
   }, []);
   const s = useStore(sim, (v) => v);
@@ -124,6 +148,7 @@ export default function SimulatorPanel() {
       </div>
       {open && (
         <>
+          <Cost />
           <div className={styles.row}>
             <Choice label="Gear" value={s.gear} options={GEARS} onChange={(gear) => change({ gear })} />
             <Amount
