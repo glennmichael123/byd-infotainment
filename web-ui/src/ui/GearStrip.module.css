@@ -86,7 +86,7 @@
   transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.25, 1);
 }
 
-.forward {
+.top {
   transform: translateY(72px);
 }
 
@@ -94,7 +94,7 @@
   transform: translateY(196px);
 }
 
-.backward {
+.bottom {
   transform: translateY(340px);
 }
 

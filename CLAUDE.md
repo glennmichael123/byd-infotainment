@@ -8,7 +8,7 @@ A simple 3D cockpit app for a BYD Sealion 6 DM-i. The five screens in `web-ui` a
 2. Work through the issues in that order. Before starting one, check that everything under its "Needs first" line is done.
 3. On the Mac, stay with issues labelled `works on Mac`. The Android app can be looked at there in the `byd-cockpit` emulator, but without car data. Issues labelled `needs the car` can only be finished in the car.
 4. Read [docs/research.md](docs/research.md) before touching car data, cameras or blind spots. It says what is known and what is only a guess.
-5. The mockup in [design/mockup](design/mockup) is the approved look. Match it, except for two later choices of the owner: the paint is Harbour Grey, not white, and the battery sits beside P R N D, with the clock alone at the top right. The README says how to run it.
+5. The mockup in [design/mockup](design/mockup) is the approved look. Match it, except for the owner's later choices: the paint is Harbour Grey, not white; the battery sits beside P R N D, with the clock alone at the top right; and the gear strip has R at the top and D at the bottom. The README says how to run it.
 
 The owner chose to start the Android app before issue 2 was answered (22 December 2026). Issue 2 still decides whether the app can be installed in the car.
 
@@ -26,7 +26,7 @@ Run these in `web-ui`: `npm run dev`, `npm test`, `npm run test:screens`, `npm r
 - Fill only the area above BYD's bottom buttons. Never cover them. No home button of our own.
 - One battery gauge: the plain average of battery and fuel percent. No separate fuel gauge. No km normally: a tap on the battery shows the battery km and the fuel km for 5 seconds.
 - No CPU or memory readout on the screens. It was removed on purpose.
-- The gear strip shows while the brake is pressed at 2 km/h or lower, and follows the real shifter. For show only, never a control.
+- The gear strip shows while the brake is pressed at 2 km/h or lower, and follows the real shifter: up for R, down for D. For show only, never a control.
 - This is not a safety system. Testing never distracts the driver.
 - The repo is public. Never commit keys, the VIN, plate numbers, locations or other personal details.
 

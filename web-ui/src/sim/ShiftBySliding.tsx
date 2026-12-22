@@ -5,10 +5,10 @@ import { change, sim } from './simulator.ts';
 import styles from './SimulatorPanel.module.css';
 
 /** Where the small car rests on the strip, the same as in GearStrip.module.css. */
-const FORWARD = 72;
+const TOP = 72;
 const MIDDLE = 196;
-const BACKWARD = 340;
-const place = (gear: Gear | null) => (gear === 'D' ? FORWARD : gear === 'R' ? BACKWARD : MIDDLE);
+const BOTTOM = 340;
+const place = (gear: Gear | null) => (gear === 'R' ? TOP : gear === 'D' ? BOTTOM : MIDDLE);
 /** Moving less than this is a tap. */
 const TAP = 6;
 
@@ -45,7 +45,7 @@ export function ShiftBySliding() {
         const d = drag.current;
         const car = smallCar();
         if (!d || !car) return;
-        const at = Math.min(BACKWARD, Math.max(FORWARD, (e.clientY - d.from) / scale()));
+        const at = Math.min(BOTTOM, Math.max(TOP, (e.clientY - d.from) / scale()));
         if (!d.moved && Math.abs(at - d.at) < TAP) return;
         d.moved = true;
         d.at = at;
@@ -59,8 +59,8 @@ export function ShiftBySliding() {
         // A tap goes to the place that was tapped. The car is 88 high, so its middle is 44 down.
         const at = d.moved ? d.at : (e.clientY - strip.getBoundingClientRect().top) / scale() - 44;
         letGo();
-        if (at < (FORWARD + MIDDLE) / 2) change({ gear: 'D' });
-        else if (at > (MIDDLE + BACKWARD) / 2) change({ gear: 'R' });
+        if (at < (TOP + MIDDLE) / 2) change({ gear: 'R' });
+        else if (at > (MIDDLE + BOTTOM) / 2) change({ gear: 'D' });
         else if (!d.moved && gear === 'P') change({ gear: 'N' });
         else if (!d.moved || gear !== 'N') change({ gear: 'P' });
       }}

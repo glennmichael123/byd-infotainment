@@ -4,10 +4,10 @@ import { showGearStrip } from '../screen.ts';
 import { useStore } from '../store.ts';
 import styles from './GearStrip.module.css';
 
-/** Forward is up and backward is down. Park and Neutral rest in the middle. */
+/** The way BYD's shifter moves: push up for Reverse, pull down for Drive. Park and Neutral rest in the middle. */
 const PLACE: Record<Gear, string | undefined> = {
-  D: styles.forward,
-  R: styles.backward,
+  R: styles.top,
+  D: styles.bottom,
   P: styles.middle,
   N: styles.middle,
 };
@@ -28,8 +28,8 @@ const CarOutline = () => (
 );
 
 /**
- * Shows while the brake is pressed at a standstill. The small car slides up for Drive and
- * down for Reverse when the real shifter moves. For show only: it can't be touched, and
+ * Shows while the brake is pressed at a standstill. The small car slides up for Reverse
+ * and down for Drive when the real shifter moves. For show only: it can't be touched, and
  * nothing in this app can change the gear. Only the simulator lets you slide it.
  */
 export function GearStrip() {
@@ -38,7 +38,7 @@ export function GearStrip() {
   const on = (active: boolean, name: string | undefined) => (active ? `${name} ${styles.active}` : name);
   return (
     <div className={on(shown, styles.strip)} aria-hidden="true" data-testid="strip">
-      <div className={on(gear === 'D', styles.up)}>
+      <div className={on(gear === 'R', styles.up)}>
         <Arrow />
       </div>
       {gear && (
@@ -47,7 +47,7 @@ export function GearStrip() {
         </div>
       )}
       <div className={on(gear === 'P' || gear === 'N', styles.letter)}>{gear === 'N' ? 'N' : 'P'}</div>
-      <div className={on(gear === 'R', styles.down)}>
+      <div className={on(gear === 'D', styles.down)}>
         <Arrow />
       </div>
     </div>
