@@ -1,6 +1,7 @@
 import { Color, Mesh, PlaneGeometry, Scene, ShaderMaterial, type IUniform } from 'three';
 import { CORNERS } from '../car/state.ts';
 import type { Motion } from '../motion.ts';
+import { PIVOT } from './pivot.ts';
 
 /** Shared by all the shaders below. x is across the road and z is along it, in metres. */
 const VERTEX = `
@@ -10,28 +11,21 @@ void main() {
   p = world.xz;
   gl_Position = projectionMatrix * viewMatrix * world;
 }`;
-/** The road and the path, bent into a part of a circle that starts at the rear wheels. */
-const REAR_AXLE = '1.38';
-const BENT_VERTEX = `
+/** The path leaves the car's nose the way the car points, then eases back along the road. */
+const NOSE = '2.4';
+const PATH_VERTEX = `
 varying vec2 p;
-uniform float curve;
+uniform float heading;
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.);
   p = world.xz;
-  // Not past a quarter turn or so, or a tight turn would circle back to the car.
-  float most = 1.5 / max(abs(curve), .001);
-  float s = clamp(p.y + ${REAR_AXLE}, -most, most);
-  float turn = curve * s, h = turn * .5;
-  float chord = s * (abs(h) < .001 ? 1. : sin(h) / h);
-  world.x = chord * sin(h) + p.x * cos(turn);
-  world.z = chord * cos(h) - p.x * sin(turn) - ${REAR_AXLE};
+  float ahead = max(0., p.y - ${NOSE});
+  world.x += tan(heading) * (min(p.y, ${NOSE}) - (${PIVOT.toFixed(2)}) + 12. * (1. - exp(-ahead / 12.)));
   gl_Position = projectionMatrix * viewMatrix * world;
 }`;
 const HELPERS = `
 varying vec2 p;
 uniform float night;
-// How far ahead to draw. In a sharp turn it fades out before the bend stops.
-float reach(float far, float curve) { return min(far, 1.45 / max(abs(curve), .001) - ${REAR_AXLE}); }
 float down(float a, float b, float x) { return 1. - smoothstep(a, b, x); }
 // 1 inside a stripe. Its edge is never sharper than a pixel, so far lines don't shimmer.
 float stripe(float distance, float half_, float soft, float pixel) {
@@ -40,7 +34,7 @@ float stripe(float distance, float half_, float soft, float pixel) {
 }`;
 
 const ROAD = `
-uniform float offset, opacity, curve;
+uniform float offset, opacity;
 void main() {
   float ax = abs(p.x), z = p.y;
   float px = fwidth(p.x), pz = fwidth(p.y);
@@ -54,19 +48,17 @@ void main() {
   float width = 1.3 + max(0., z - 2.) * .17;
   float pool = exp(-pow(p.x / width, 2.)) * smoothstep(2., 6., z) * down(8., 34., z) * night;
   vec3 c = mix(surface, line, max(edge * .75, dash)) + pool * vec3(.13, .135, .12);
-  float end = reach(150., curve);
-  gl_FragColor = vec4(c, down(5.7, 7.1, ax) * down(end * .21, end, z) * opacity);
+  gl_FragColor = vec4(c, down(5.7, 7.1, ax) * down(18., 84., z) * opacity);
 }`;
 
 /** A little narrower than the car, in metres. */
 const PATH_WIDTH = 1.5;
 const PATH = `
-uniform float opacity, curve;
+uniform float opacity;
 void main() {
   float x = abs(p.x) / ${PATH_WIDTH / 2}, z = p.y;
-  float end = reach(115., curve);
   vec3 c = mix(vec3(.247, .525, .878), vec3(.239, .561, .878), night);
-  gl_FragColor = vec4(c, down(.93, 1., x) * down(end * .2, end, z) * smoothstep(.5, 4.5, z) * .9 * opacity);
+  gl_FragColor = vec4(c, down(.93, 1., x) * down(13., 62., z) * smoothstep(.5, 4.5, z) * .9 * opacity);
 }`;
 
 const PLAIN = `
@@ -77,8 +69,12 @@ void main() {
 }`;
 
 const CONTACT_SHADOW = `
+uniform float heading;
 void main() {
-  float x = abs(p.x) / 1.55, z = abs(p.y) / 3.25;
+  // Turned together with the car.
+  vec2 q = p - vec2(0., ${PIVOT.toFixed(2)});
+  q = vec2(q.x * cos(heading) - q.y * sin(heading), q.x * sin(heading) + q.y * cos(heading));
+  float x = abs(q.x) / 1.55, z = abs(q.y + (${PIVOT.toFixed(2)})) / 3.25;
   float r = pow(pow(x, 3.2) + pow(z, 4.2), 1. / 3.6);
   vec3 c = mix(vec3(.086, .118, .149), vec3(0.), night);
   gl_FragColor = vec4(c, down(.42, 1., r) * mix(.74, .95, night));
@@ -117,7 +113,7 @@ export function createGround() {
   const plainOpacity = uniform(0);
   const offset = uniform(0);
   const pathOpacity = uniform(0);
-  const curve = uniform(0);
+  const heading = uniform(0);
   const strength = uniform([0, 0, 0, 0]);
   const red = uniform([0, 0, 0, 0]);
 
@@ -138,7 +134,7 @@ export function createGround() {
         depthWrite: false,
         depthTest: false,
         uniforms: { night, ...uniforms },
-        vertexShader: bent ? BENT_VERTEX : VERTEX,
+        vertexShader: bent ? PATH_VERTEX : VERTEX,
         fragmentShader: HELPERS + body,
       }),
     );
@@ -152,10 +148,10 @@ export function createGround() {
     scene.add(mesh);
     return mesh;
   };
-  const road = flat(14.2, 200, 55, ROAD, { offset, opacity: roadOpacity, curve }, true);
-  const path = flat(PATH_WIDTH, 120, 59, PATH, { opacity: pathOpacity, curve }, true);
+  const road = flat(14.2, 104, 39, ROAD, { offset, opacity: roadOpacity });
+  const path = flat(PATH_WIDTH, 64, 31, PATH, { opacity: pathOpacity, heading }, true);
   const plain = flat(13, 13, 0, PLAIN, { opacity: plainOpacity });
-  flat(3.1, 6.5, 0, CONTACT_SHADOW);
+  flat(5.2, 7.2, 0, CONTACT_SHADOW, { heading });
   const glow = flat(12, 12, 0, GLOW, { strength, red });
 
   const day = new Color('#eceff2');
@@ -170,7 +166,7 @@ export function createGround() {
       roadOpacity.value = motion.road;
       plainOpacity.value = 1 - motion.road;
       pathOpacity.value = motion.road * motion.path;
-      curve.value = motion.curve;
+      heading.value = motion.heading;
       road.visible = motion.road > 0;
       path.visible = pathOpacity.value > 0;
       plain.visible = motion.road < 1;

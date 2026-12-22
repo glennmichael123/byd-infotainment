@@ -2,6 +2,7 @@ import {
   Box3,
   CustomBlending,
   DirectionalLight,
+  Group,
   Mesh,
   NearestFilter,
   OneFactor,
@@ -23,6 +24,7 @@ import { GLASS, type Glass } from '../car/state.ts';
 import { DESIGN } from '../layout.ts';
 import { litWindows } from './litWindows.ts';
 import { createMaterials } from './materials.ts';
+import { PIVOT } from './pivot.ts';
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
@@ -48,6 +50,8 @@ export class CarPicture {
   /** Lay this over the ground, last. */
   readonly quad: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly scene = new Scene();
+  /** Holds the car, to turn it. */
+  private readonly body = new Group();
   private readonly materials = createMaterials();
   private readonly lamps: { left: Mesh[]; right: Mesh[] } = { left: [], right: [] };
   private readonly windows: Record<Glass, Mesh>;
@@ -78,7 +82,8 @@ export class CarPicture {
     this.scene.environment = this.environment.texture;
     this.key.position.set(-5, 9, -3);
     this.fill.position.set(6, 4, 1);
-    this.scene.add(this.key, this.fill, car);
+    this.scene.add(this.key, this.fill, this.body);
+    this.body.add(car);
 
     car.traverse((o) => {
       if (!(o instanceof Mesh)) return;
@@ -172,11 +177,15 @@ void main() {
     left: boolean,
     right: boolean,
     open: readonly Glass[],
+    heading: number,
   ) {
+    this.body.rotation.y = heading;
+    this.body.position.set(-PIVOT * Math.sin(heading), 0, PIVOT * (1 - Math.cos(heading)));
+    this.body.updateMatrixWorld();
     const { width, height, view } = frame;
     let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const corner of this.corners) {
-      const p = this.point.copy(corner).project(camera);
+      const p = this.point.copy(corner).applyMatrix4(this.body.matrixWorld).project(camera);
       x0 = Math.min(x0, p.x);
       x1 = Math.max(x1, p.x);
       y0 = Math.min(y0, p.y);
@@ -234,7 +243,7 @@ void main() {
     bottom: number,
     pixels: number,
   ) {
-    const p = this.point.set(LAMP[0] * side, LAMP[1], LAMP[2]);
+    const p = this.point.set(LAMP[0] * side, LAMP[1], LAMP[2]).applyMatrix4(this.body.matrixWorld);
     const away = p.distanceTo(camera.position);
     p.project(camera);
     const metre = (DESIGN.height / 2 / Math.tan((camera.fov * Math.PI) / 360) / away) * pixels;

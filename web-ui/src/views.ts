@@ -26,8 +26,8 @@ function pose(position: Vec3, lookAt: Vec3, fov: number, shift: number): Pose {
 }
 
 export const VIEWS: Record<View, Pose> = {
-  // The owner's choice: five times as far away as in the mockup, so wide curves show.
-  road: pose([0, 32, -66], [0, 1, 17], 25.2, 34),
+  // The owner's choice: a bit further away than in the mockup.
+  road: pose([0, 7.8, -17.2], [0, 0.2, 5.2], 25.2, 34),
   above: pose([0, 13.6, -7.4], [0, 0, 0.15], 25, 30),
   parked: pose([-6.2, 3.6, -8.2], [0, 0.55, 0], 27, 50),
 };
