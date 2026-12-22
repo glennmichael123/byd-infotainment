@@ -1,6 +1,6 @@
 # BYD infotainment cockpit
 
-A simple 3D cockpit app for the BYD Sealion 6 DM-i. It is at the design stage: there is no app code yet.
+A simple 3D cockpit app for the BYD Sealion 6 DM-i. The design is done and the web project is set up. The screens themselves are not built yet.
 
 ## Moving mockup
 
@@ -14,6 +14,18 @@ python3 -m http.server 8000
 ```
 
 Then open <http://localhost:8000>. Opening `index.html` directly does not work, because browsers block the 3D car file that way. You need internet the first time, for the 3D library and the font.
+
+## Web screens
+
+`web-ui` holds the real screens: Vite, React, TypeScript and React Three Fiber. It is an empty full-screen page for now. It needs Node 24 (see `web-ui/.nvmrc`).
+
+```sh
+cd web-ui
+npm ci
+npm run dev
+```
+
+Other scripts: `build`, `preview`, `typecheck`, `lint` and `test`. The build targets Chrome 74, the oldest browser engine the car is expected to have.
 
 ## Research
 

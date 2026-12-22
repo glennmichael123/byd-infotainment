@@ -1,6 +1,6 @@
 # BYD infotainment cockpit
 
-A simple 3D cockpit app for a BYD Sealion 6 DM-i. The design is done. No app code exists yet.
+A simple 3D cockpit app for a BYD Sealion 6 DM-i. The design is done. The web project in `web-ui` is set up, with no screens yet.
 
 ## Where to start
 

@@ -6,7 +6,7 @@ Last updated 22 December 2026. The car is a BYD Sealion 6 DM-i (sold in Europe a
 
 ## Where we stopped
 
-- The design is done: five screens, in [`design/mockup`](../design/mockup). No app code exists yet.
+- The design is done: five screens, in [`design/mockup`](../design/mockup). The web project in `web-ui` is set up, with no screens yet.
 - The biggest unknown is whether the car lets us install our own app at all.
 - Blind spots are left out of the first version (decided 22 December 2026). The owner's car has no blind spot system of its own, and the camera options are parked until after the first version. The research below is kept for then.
 - How light the app must be (issue 78) is researched on the Mac. See [How light the app can be](#how-light-the-app-can-be). The numbers for the car are still estimates.
