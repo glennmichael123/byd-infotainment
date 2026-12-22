@@ -1,0 +1,34 @@
+/* Hanken Grotesk, bundled so the car can be offline. Licence: public/licenses.
+   font-display: block, because the files are local: no flash of another font. */
+
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 200;
+  font-display: block;
+  src: url('@fontsource/hanken-grotesk/files/hanken-grotesk-latin-200-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 300;
+  font-display: block;
+  src: url('@fontsource/hanken-grotesk/files/hanken-grotesk-latin-300-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('@fontsource/hanken-grotesk/files/hanken-grotesk-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('@fontsource/hanken-grotesk/files/hanken-grotesk-latin-500-normal.woff2') format('woff2');
+}
