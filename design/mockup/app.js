@@ -93,14 +93,14 @@ const MATS = {
   Map_C: M(0x15181b, .7), HL_Map: M(0xdfe6ea, .3), Metal_Map_HL: M(0xdfe6ea, .3), Light_Glass: M(0x000000, .1, 0, { transparent: true, opacity: .35 }),
   TL_Alpha: M(0x8a0f0d, .4, 0, { transparent: true, opacity: .12, depthWrite: false }), orange_glass: tail, TL_Map: tail,
 };
-const wheels = [], lamps = {};
+const lamps = {};
 
 async function loadCar() {
   const res = await fetch('car.glb'); if (!res.ok) throw new Error('car file ' + res.status);
   const total = 2546920, parts = []; let got = 0;
   for (const rd = res.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('load').textContent = `Loading your car, ${Math.min(99, Math.round(got / total * 100))}%`; }
   const car = (await new GLTFLoader().parseAsync(await new Blob(parts).arrayBuffer(), '')).scene;
-  car.traverse(o => { if (/^wheel_..$/.test(o.name)) wheels.push(o); if (o.isMesh) { const n = o.material.name; o.material = MATS[n] || dark; if (n === 'lampL' || n === 'lampR') lamps[n] = o; } });
+  car.traverse(o => { if (o.isMesh) { const n = o.material.name; o.material = MATS[n] || dark; if (n === 'lampL' || n === 'lampR') lamps[n] = o; } });
   scene.add(car);
 }
 
@@ -140,7 +140,7 @@ function step(dt) {
   glow.corner.value = cn;
   const note = !!st.note && view === 'road' && open; $('cm').classList.toggle('off', !note); $('cm').classList.toggle('show', note);
   // movement
-  const m = calm ? 0 : now.v / 3.6 * dt; now.off = (now.off + m) % 520; road.off.value = now.off; for (const w of wheels) w.rotation.x += m / .345;
+  const m = calm ? 0 : now.v / 3.6 * dt; now.off = (now.off + m) % 520; road.off.value = now.off; // The wheels stay still, so the car can be drawn once and kept.
   // signals
   const sig = st.signal; now.blink = sig ? now.blink + dt : 0; const lit = !!sig && (calm || now.blink % .72 < .4);
   for (const s of ['L', 'R']) { const on = lit && sig === s; if (lamps['lamp' + s]) lamps['lamp' + s].material = on ? orange : tail; show(s === 'L' ? 'al' : 'ar', on && view === 'road' && camT > .7); }

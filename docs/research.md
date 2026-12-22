@@ -108,7 +108,7 @@ Option 2 has three catches, because some things change the car itself:
 
 - Blinking signals (issue 38): draw the lamp glow as a small layer over the picture, instead of redrawing the car twice a second.
 - The red light falling on the car body: redraw the car picture once when a side turns red, not every frame.
-- Spinning wheels (issue 37): they need the car redrawn every frame. Either drop the spin or draw the wheels as a small separate layer.
+- Spinning wheels (issue 37) would need the car redrawn every frame. Dropped: the wheels stay still.
 
 ### Proposed limit
 
@@ -124,7 +124,7 @@ These are starting numbers, to be replaced by YouTube's real numbers from the ca
 
 **Option 2**, with **option 3** as the fallback if it is still too heavy in the car. Before drawing anything (issue 16), also make the car lighter (issue 44): one-sided surfaces, a cheaper paint material, no point lights inside the car's shaders, and fewer triangles.
 
-Not decided yet: whether the wheels spin at all. That is a look question for the owner.
+The wheels don't spin. The owner decided this on 22 December 2026, to keep the app light.
 
 ## Parking sensors
 
@@ -136,6 +136,7 @@ Not decided yet: whether the wheels spin at all. That is a look question for the
 - Seven screens only. No map, dashcam, sentry mode, car controls or separate reverse screen.
 - A normal app: no root, no firmware changes, no Google Play Services.
 - It only reads from the car and never controls it.
+- The wheels don't spin. Only the road moves, which keeps the app light.
 - One battery gauge shows the plain average of battery and fuel percent, with the total range.
 - A tiny line shows CPU and memory only.
 - No home button of our own.
@@ -145,7 +146,6 @@ Not decided yet: whether the wheels spin at all. That is a look question for the
 ## Still to decide
 
 - Blind spots: A, B or C.
-- Whether the wheels spin. Spinning wheels make the app heavier (see How light the app can be).
 - The car's real paint colour. The mockup uses white as a placeholder.
 - A licence for the code.
 - Whether the car model may be shared here. Its author based it on a model from another site, so its full origin is not confirmed.
