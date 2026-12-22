@@ -93,7 +93,8 @@ const HOLD_MS = 6000;
 /** How fast the made-up car speeds up and brakes, in km/h each second. */
 const FASTER = 13;
 const SLOWER = 24;
-/** With no pedal pressed. */
+/** With no pedal pressed: strong regen, as the owner drives. In N nothing slows the car but the road. */
+const REGEN = 10;
 const ROLLING = 2;
 const TOP = { forward: 110, reverse: 20 };
 /** The made-up car locks its doors at this speed, and unlocks them in P. The real one's speed isn't known. */
@@ -183,7 +184,10 @@ function drive(seconds: number) {
   const pushing = foot.get() === 'accelerator' && gear !== 'P' && gear !== 'N';
   const top = gear === 'R' ? TOP.reverse : TOP.forward;
   if (pushing && speed < top) speed = Math.min(top, speed + FASTER * seconds);
-  else if (!pushing) speed = Math.max(0, speed - (foot.get() === 'brake' ? SLOWER : ROLLING) * seconds);
+  else if (!pushing) {
+    const slower = foot.get() === 'brake' ? SLOWER : gear === 'N' ? ROLLING : REGEN;
+    speed = Math.max(0, speed - slower * seconds);
+  }
   if (speedKmh !== null && speedKmh !== speed) sim.set({ ...sim.get(), speedKmh: speed });
 }
 
