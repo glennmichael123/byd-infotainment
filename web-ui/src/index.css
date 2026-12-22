@@ -1,3 +1,7 @@
+/* Base styles for the whole page. Components use CSS modules (Name.module.css).
+   Plain CSS modules, not Tailwind: no extra tool, and nothing that relies on
+   :where(), which Chrome 74 drops. stylelint checks every file against Chrome 74. */
+
 html,
 body,
 #root {
@@ -9,9 +13,22 @@ body,
 
 body {
   background: #eceff2;
+  -webkit-font-smoothing: antialiased;
 }
 
-.screen {
-  width: 100%;
-  height: 100%;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Our own button reset, so no browser default grey shows through. */
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
