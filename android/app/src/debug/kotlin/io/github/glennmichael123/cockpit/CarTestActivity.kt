@@ -70,7 +70,7 @@ class CarTestActivity : Activity() {
     private fun check() {
         thread {
             val sdk = BydSdk(applicationContext)
-            val report = (facts() + "" + permissions() + "" + PROBES.map { it.ask(sdk) } + "" + players()).joinToString("\n")
+            val report = (facts() + "" + permissions() + "" + PROBES.map { it.ask(sdk) } + "" + laneLines(sdk) + "" + players()).joinToString("\n")
             val file = File(getExternalFilesDir(null), "car-test.txt").apply { writeText(report) }
             runOnUiThread { text.text = "$report\n\nSaved in ${file.path}" }
         }
@@ -116,6 +116,34 @@ class CarTestActivity : Activity() {
             .ifEmpty { listOf("Music: no app is sharing anything") }
     } catch (_: SecurityException) {
         listOf("Music: access isn't allowed yet")
+    }
+
+    /**
+     * Whether this car has entries for the lane lines the front camera sees, and whether we may read them.
+     * BYD's list of entries differs per car, so they are looked up by name. While parked the driving
+     * assistance is probably asleep, so an answer without a value is still good news.
+     */
+    private fun laneLines(sdk: BydSdk): List<String> {
+        val entries = listOf("", "\$Adas", "\$Setting", "\$Instrument").flatMap { part ->
+            try {
+                Class.forName("android.hardware.bydauto.BYDAutoFeatureIds$part").fields.toList()
+            } catch (_: ClassNotFoundException) {
+                emptyList()
+            }
+        }
+            .filter { it.type == Int::class.javaPrimitiveType && ("LANE_LINE" in it.name || "CURVATURE" in it.name) }
+            .distinctBy { it.name }
+        if (entries.isEmpty()) return listOf("Lane lines: this car has no entries for them")
+        return entries.map { field ->
+            val name = field.name.padEnd(34)
+            try {
+                val entry = field.getInt(null)
+                if (entry == 0) "$name not on this car"
+                else "$name works    ${sdk.readEntry("adas.BYDAutoADASDevice", entry)}"
+            } catch (e: Throwable) {
+                "$name failed   ${e.javaClass.simpleName} ${e.message}"
+            }
+        }
     }
 
     private class Probe(val device: String, val method: String, vararg val args: Int) {

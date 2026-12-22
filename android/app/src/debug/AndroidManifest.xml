@@ -2,6 +2,10 @@
 <!-- The test screen for the car (issue 59). It isn't in the release app. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Only to see whether the car shares its lane lines. -->
+    <uses-permission android:name="android.permission.BYDAUTO_ADAS_GET" />
+    <uses-permission android:name="android.permission.BYDAUTO_ADAS_COMMON" />
+
     <application>
         <activity
             android:name=".CarTestActivity"

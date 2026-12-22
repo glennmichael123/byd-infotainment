@@ -31,6 +31,24 @@ class BydSdk(private val context: Context) {
         }
     }
 
+    /** Asks for one of BYD's numbered entries, for values that have no method of their own. Only reads. */
+    fun readEntry(device: String, entry: Int): Double {
+        val target = device(device)
+        val get = target.javaClass.getMethod("get", IntArray::class.java, Class::class.java)
+        var refused: Throwable = IllegalArgumentException("No kind of number fits")
+        for ((type, field) in KINDS) {
+            try {
+                val answer = get.invoke(target, intArrayOf(entry), type) ?: continue
+                return (answer.javaClass.getField(field).get(answer) as Number).toDouble()
+            } catch (e: InvocationTargetException) {
+                // BYD answers like this when the entry is another kind of number.
+                if (e.targetException !is IllegalArgumentException) throw e.targetException
+                refused = e.targetException
+            }
+        }
+        throw refused
+    }
+
     private fun device(name: String): Any {
         devices[name]?.let { return it }
         // Don't keep hammering a door that just closed.
@@ -50,6 +68,11 @@ class BydSdk(private val context: Context) {
 
     companion object {
         private const val RETRY_MS = 10_000L
+        private val KINDS = listOf(
+            Double::class.javaPrimitiveType to "doubleValue",
+            Float::class.javaPrimitiveType to "floatValue",
+            Int::class.javaPrimitiveType to "intValue",
+        )
 
         /** BYD permissions this app lists, that exist here and that the owner still has to allow. */
         fun missingPermissions(context: Context): Array<String> {
