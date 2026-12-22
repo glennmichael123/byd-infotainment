@@ -65,10 +65,12 @@
 
 /* They move over for the gear strip, at the same pace. */
 .effort,
+.prompt,
 .speed {
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.withStrip .prompt,
 .withStrip .speed {
   transform: translateX(104px);
 }
@@ -90,6 +92,11 @@
 .prompt svg {
   display: block;
   margin-bottom: 20px;
+}
+
+.prompt g,
+.prompt rect {
+  transition: opacity 0.3s;
 }
 
 .openings {
@@ -359,6 +366,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .effort,
+  .prompt,
+  .prompt g,
+  .prompt rect,
   .speed {
     transition: none;
   }

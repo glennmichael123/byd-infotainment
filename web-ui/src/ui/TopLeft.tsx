@@ -4,7 +4,7 @@ import { car } from '../car/stores.ts';
 import { motion, onFrame, screen } from '../cockpit.ts';
 import { useStore } from '../store.ts';
 import { DASH, wholeSpeed } from './format.ts';
-import { BrakeIcon } from './icons.tsx';
+import { PedalsIcon } from './icons.tsx';
 import styles from './ui.module.css';
 
 const GEARS: GearName[] = ['P', 'R', 'N', 'D'];
@@ -55,15 +55,15 @@ export function EffortLine() {
   );
 }
 
-/** While parked: how to get going. Pressing the brake brings the gear strip in its place. */
-function BrakePrompt() {
-  // Only when the car says the brake is not pressed. If that is unknown there is nothing to ask.
-  const waiting = useStore(car, (c) => c.brake?.value === false);
-  if (!waiting) return null;
+/** While parked: how to get going. First the brake is dark, and once it is held the accelerator is. */
+function PedalPrompt() {
+  // If the car doesn't say whether the brake is pressed, there is nothing to ask.
+  const brake = useStore(car, (c) => c.brake?.value);
+  if (brake === undefined) return null;
   return (
     <div className={`${styles.prompt} ${styles.appear}`} data-testid="prompt">
-      <BrakeIcon />
-      Press and hold brake
+      <PedalsIcon next={brake ? 'accelerator' : 'brake'} />
+      {brake ? 'Press to drive' : 'Press and hold brake'}
     </div>
   );
 }
@@ -83,7 +83,7 @@ export function Speed() {
     return onFrame(write);
   }, [known, parked]);
 
-  if (parked) return <BrakePrompt />;
+  if (parked) return <PedalPrompt />;
   return (
     <div className={styles.speed}>
       <b ref={number} data-testid="speed" />
