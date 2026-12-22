@@ -19,6 +19,8 @@ export interface Screen {
   openText: string | null;
   /** The gear strip. */
   strip: boolean;
+  /** Left P, and not moved yet. */
+  leaving: boolean;
 }
 
 /** Below this the car is shown from above. It goes back to the road only above the second. */
@@ -77,7 +79,7 @@ function openings(car: CarState): Pick<Screen, 'open' | 'openText'> {
 }
 
 /** The car data and the view showing now go in, and what to show comes out. */
-export function chooseScreen(car: CarState, current: View | null): Omit<Screen, 'strip'> {
+export function chooseScreen(car: CarState, current: View | null): Omit<Screen, 'strip' | 'leaving'> {
   const view = chooseView(car, current);
   const lock = lockState(car);
   if (view === 'parked') return { view, warnings: {}, notice: null, lock, ...openings(car) };
@@ -99,6 +101,15 @@ export function chooseScreen(car: CarState, current: View | null): Omit<Screen, 
         ? 'Some parking sensors unavailable'
         : null;
   return { view, warnings, notice, ...notParked };
+}
+
+/** From this speed the car is moving. */
+const MOVING_KMH = 1;
+
+/** From P until the car first moves. So "Press to drive" shows when setting off, and not at every red light. */
+export function isLeaving(car: CarState, leaving: boolean): boolean {
+  if (car.gear?.value === 'P') return true;
+  return leaving && (car.speedKmh?.value ?? 0) < MOVING_KMH;
 }
 
 /** The gear strip shows below this speed. It goes away only above the second, so it doesn't flicker. */

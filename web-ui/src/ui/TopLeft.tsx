@@ -55,22 +55,26 @@ export function EffortLine() {
   );
 }
 
-/** While parked: how to get going. First the brake is dark, and once it is held the accelerator is. */
-function PedalPrompt() {
-  // If the car doesn't say whether the brake is pressed, there is nothing to ask.
+/** How to get going. In P it is the brake. Once in D it is the accelerator, until the car moves. */
+function PedalPrompt({ parked }: { parked: boolean }) {
   const brake = useStore(car, (c) => c.brake?.value);
-  if (brake === undefined) return null;
+  // In P, if the car doesn't say whether the brake is pressed, there is nothing to ask.
+  if (parked && brake === undefined) return null;
   return (
     <div className={`${styles.prompt} ${styles.appear}`} data-testid="prompt">
-      <PedalsIcon next={brake ? 'accelerator' : 'brake'} />
-      {brake ? 'Press to drive' : 'Press and hold brake'}
+      <PedalsIcon next={parked ? 'brake' : 'accelerator'} />
+      {parked ? !brake && 'Press and hold brake' : 'Press to drive'}
     </div>
   );
 }
 
+/** The speed, or how to get going while the car hasn't moved yet. */
 export function Speed() {
   const parked = useStore(car, (c) => c.gear?.value === 'P');
   const known = useStore(car, (c) => c.speedKmh !== null);
+  const inDrive = useStore(car, (c) => c.gear?.value === 'D');
+  const leaving = useStore(screen, (s) => s.leaving);
+  const waiting = parked || (inDrive && leaving && known);
   const number = useRef<HTMLElement>(null);
 
   // The number follows the movement, written straight to the page and not through React.
@@ -81,9 +85,9 @@ export function Speed() {
     };
     write();
     return onFrame(write);
-  }, [known, parked]);
+  }, [known, waiting]);
 
-  if (parked) return <PedalPrompt />;
+  if (waiting) return <PedalPrompt parked={parked} />;
   return (
     <div className={styles.speed}>
       <b ref={number} data-testid="speed" />

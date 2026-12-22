@@ -2,13 +2,16 @@ package io.github.glennmichael123.cockpit
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
+import android.content.MutableContextWrapper
 import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
@@ -19,15 +22,21 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.IOException
 
+/** The web screens. They can move to a new MainActivity without loading again, see [MainActivity.handOver]. */
+private class Page(app: Context) {
+    val context = MutableContextWrapper(app)
+    val web = WebView(context)
+    var ready = false
+    var owner: MainActivity? = null
+}
+
 /** Shows the web screens, which are inside the app, and gives them the car and the music. */
 class MainActivity : Activity() {
-    private lateinit var web: WebView
+    private lateinit var page: Page
     private lateinit var car: CarReader
     private lateinit var music: Music
-    private var ready = false
     private var visible = false
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         car = CarReader(this, { runOnUiThread { if (visible) SplitScreen.open(this) } }) { json -> runOnUiThread { toPage(json) } }
@@ -35,7 +44,21 @@ class MainActivity : Activity() {
         car.night = isNight(resources.configuration)
 
         WebView.setWebContentsDebuggingEnabled(applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
-        web = WebView(this).apply {
+        page = waiting?.also { waiting = null } ?: Page(applicationContext).apply { load() }
+        page.owner = this
+        page.context.baseContext = this
+        (page.web.parent as? ViewGroup)?.removeView(page.web)
+        setContentView(page.web)
+
+        if (savedInstanceState == null) {
+            val missing = BydSdk.missingPermissions(this)
+            if (missing.isNotEmpty()) requestPermissions(missing, 0)
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun Page.load() {
+        web.apply {
             setBackgroundColor(getColor(R.color.ground))
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
@@ -47,22 +70,22 @@ class MainActivity : Activity() {
             settings.mediaPlaybackRequiresUserGesture = false
             // The car's text size setting would push things out of place.
             settings.textZoom = 100
-            addJavascriptInterface(FromPage(), "CockpitApp")
-            webViewClient = Pages()
+            addJavascriptInterface(FromPage(this@load), "CockpitApp")
+            webViewClient = Pages(this@load)
             loadUrl("$HOME/index.html")
         }
-        setContentView(web)
+    }
 
-        if (savedInstanceState == null) {
-            val missing = BydSdk.missingPermissions(this)
-            if (missing.isNotEmpty()) requestPermissions(missing, 0)
-        }
+    /** Leaves the screens for the next MainActivity, just before this one closes. */
+    fun handOver() {
+        page.owner = null
+        waiting = page
     }
 
     override fun onStart() {
         super.onStart()
         visible = true
-        web.onResume()
+        page.web.onResume()
         feed()
     }
 
@@ -70,12 +93,12 @@ class MainActivity : Activity() {
         visible = false
         car.stop()
         music.stop()
-        web.onPause()
+        if (page.owner === this) page.web.onPause()
         super.onStop()
     }
 
     override fun onDestroy() {
-        web.destroy()
+        if (page.owner === this) page.web.destroy()
         super.onDestroy()
     }
 
@@ -92,30 +115,34 @@ class MainActivity : Activity() {
 
     /** Starts the data, once the page is loaded and on screen. */
     private fun feed() {
-        if (!ready || !visible) return
+        if (!page.ready || !visible) return
         toPage(JSONObject().put("type", "clock").put("hour12", !DateFormat.is24HourFormat(this)).toString())
         music.start()
         car.start()
     }
 
     private fun toPage(json: String) {
-        if (ready && visible) web.evaluateJavascript("receiveFromCar(${JSONObject.quote(json)})", null)
+        if (page.ready && page.owner === this && visible) page.web.evaluateJavascript("receiveFromCar(${JSONObject.quote(json)})", null)
+    }
+
+    private class FromPage(private val page: Page) {
+        @JavascriptInterface
+        fun post(command: String) {
+            page.web.post {
+                if (command == "ready") page.ready = true
+                page.owner?.answer(command)
+            }
+        }
     }
 
     /** Everything the page may ask for. None of it reaches the car. */
-    private inner class FromPage {
-        @JavascriptInterface
-        fun post(command: String) = runOnUiThread {
-            when (command) {
-                "ready" -> {
-                    ready = true
-                    feed()
-                }
-                "previous" -> music.previous()
-                "playPause" -> music.playPause()
-                "next" -> music.next()
-                "openMusicAccess" -> if (car.parked) openMusicAccess()
-            }
+    private fun answer(command: String) {
+        when (command) {
+            "ready" -> feed()
+            "previous" -> music.previous()
+            "playPause" -> music.playPause()
+            "next" -> music.next()
+            "openMusicAccess" -> if (car.parked) openMusicAccess()
         }
     }
 
@@ -128,7 +155,7 @@ class MainActivity : Activity() {
     }
 
     /** Answers every request from the files inside the app. Nothing goes to the internet. */
-    private inner class Pages : WebViewClient() {
+    private class Pages(private val page: Page) : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
             !request.url.toString().startsWith("$HOME/")
 
@@ -137,7 +164,7 @@ class MainActivity : Activity() {
             val type = TYPES[path.substringAfterLast('.')]
             if (request.url.toString().startsWith("$HOME/") && type != null) {
                 try {
-                    return WebResourceResponse(type, null, assets.open("web/$path"))
+                    return WebResourceResponse(type, null, view.context.assets.open("web/$path"))
                 } catch (_: IOException) {
                     // Falls through to "not found".
                 }
@@ -147,12 +174,17 @@ class MainActivity : Activity() {
 
         /** The web part crashed. Start again, unless it keeps crashing. */
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-            ready = false
-            val now = SystemClock.elapsedRealtime()
-            if (now - lastCrash < 10_000) finish() else recreate()
-            lastCrash = now
+            page.ready = false
+            if (waiting === page) waiting = null
+            page.owner?.startAgain()
             return true
         }
+    }
+
+    private fun startAgain() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastCrash < 10_000) finish() else recreate()
+        lastCrash = now
     }
 
     private companion object {
@@ -168,5 +200,9 @@ class MainActivity : Activity() {
         )
 
         var lastCrash = -10_000L
+
+        /** Screens between two activities. */
+        @SuppressLint("StaticFieldLeak")
+        var waiting: Page? = null
     }
 }

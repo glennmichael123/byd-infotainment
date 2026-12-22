@@ -181,15 +181,16 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 
 The app opens split screen by itself when the driver shifts from P to D (decided 23 December 2026).
 
-- Tried in the Android 15 emulator with a made-up gearbox and a stand-in navigation app: it splits, our app doesn't start again, and a split the driver closed stays closed until the next P.
-- The car probably has Android 10, which has no official way. `ActivityOptions.setLaunchWindowingMode` isn't documented, but [Google's list](https://dl.google.com/developers/android/qt/non-sdk/hiddenapi-flags.csv) lets apps use it there, and Android 10's own code asks for no permission. [byd-split-launcher](https://github.com/homeo26/byd-split-launcher) does it on an Android 9 BYD. Not yet tried on Android 10 or on this car.
+- Tried in the Android 10 and Android 15 emulators with a made-up gearbox and a stand-in navigation app. Both split, with our app on the left. A split the driver closed stays closed until the next P. With no navigation app, or one that only works full screen, our app stays as it is. Not yet tried on this car, and BYD may have changed this part of Android.
+- Android 10 has no official way. `ActivityOptions.setLaunchWindowingMode` isn't documented, but [Google's list](https://dl.google.com/developers/android/qt/non-sdk/hiddenapi-flags.csv) lets apps use it there. It only puts newly opened apps in the left half, so our app closes and opens again there, and keeps its screens so nothing loads twice.
+- Android 10 comes with Chrome 74 as its browser part. The 3D library needs `WeakRef` and `FinalizationRegistry`, which came in 84, so `web-ui/src/olderBrowsers.ts` stands in for them. Without it the 3D car didn't load.
 - The name of BYD's navigation app here isn't known. Other cars have `com.byd.launchermap`, `com.byd.automap` or `com.byd.naviauto`. The car test lists what is installed.
 
 ## Gear chime
 
 - Tesla has one since update 2023.12, and its manual says it plays on every shift. Measured from two owners' videos ([one](https://www.youtube.com/watch?v=_r_I7WO8f_0), [two](https://www.youtube.com/watch?v=ASiavCpr2DQ)): short, almost pure low tones about 0.2 seconds apart. D is 197 then 263 Hz, R is 263 then 197, and P is 263, 223, 176 and fades. N wasn't clear.
 - Ours is made from plain tones in that style. No recording is used.
-- In the Android 15 emulator it plays on each shift and doesn't ask for audio focus, so it shouldn't pause other apps' music. How it sounds over CarPlay in the car isn't known.
+- In the Android 10 and 15 emulators it plays on each shift and doesn't ask for audio focus, so it shouldn't pause other apps' music. How it sounds over CarPlay in the car isn't known.
 
 ## Decisions already made
 

@@ -133,7 +133,9 @@ class CarTestActivity : Activity() {
         .filter { (name, label) -> listOf("map", "nav", "waze").any { it in "$name $label".lowercase() } }
         .map { (name, label) -> "Navigation app: $label ($name)" }
         .ifEmpty { listOf("Navigation app: none found") } +
-        "Split screen would open: ${SplitScreen.mapApp(this)?.component?.packageName ?: "nothing"}"
+        (SplitScreen.mapApp(this)?.let {
+            "Split screen would open: ${it.component?.packageName}, which ${if (SplitScreen.canShare(this, it)) "can" else "can't"} share the screen"
+        } ?: "Split screen would open: nothing")
 
     /**
      * Whether this car has entries for the lane lines the front camera sees, and whether we may read them.
