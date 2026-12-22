@@ -11,8 +11,8 @@ android {
         // The car is expected to run Android 10. Similar BYD screens refuse apps made for newer than 33.
         minSdk = 29
         targetSdk = 33
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
 
     lint {
