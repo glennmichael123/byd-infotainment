@@ -39,6 +39,10 @@ function chooseView(car: CarState, current: View | null): View {
   const speed = car.speedKmh?.value;
   // Speed or gear unknown, or only a GPS speed: stay on the road and don't guess.
   if (gear === undefined || speed === undefined || car.speedFromGps) return 'road';
+  // Waiting to turn, not parking. The warnings only show from above, so anything near goes first.
+  const signal = car.signal?.value;
+  const near = CORNERS.some((corner) => ['close', 'veryClose'].includes(car.parking?.value[corner] ?? 'unknown'));
+  if ((signal === 'left' || signal === 'right') && !near) return 'road';
   if (speed < SLOW_KMH) return 'above';
   return current === 'above' && speed <= ROAD_KMH ? 'above' : 'road';
 }

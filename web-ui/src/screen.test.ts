@@ -20,6 +20,20 @@ const parking = (corners: Partial<Record<Corner, Near>>) => ({
 });
 
 describe('which view', () => {
+  it('stays on the road while stopped with the signal on, unless something is near', () => {
+    const view = (more: Partial<CarState>, gear: Gear = 'D') => chooseScreen(car(gear, 0, more), 'road').view;
+    for (const side of ['left', 'right'] as const) {
+      const signal = read(side);
+      expect(view({ signal })).toBe('road');
+      expect(view({ signal, ...parking({}) })).toBe('road');
+      expect(view({ signal, ...parking({ frontLeft: 'close' }) })).toBe('above');
+      expect(view({ signal }, 'R')).toBe('above');
+      expect(view({ signal }, 'P')).toBe('parked');
+    }
+    expect(view({ signal: read('hazard') })).toBe('above');
+    expect(view({ signal: read('off') })).toBe('above');
+  });
+
   it.each<[string, Gear | null, number | null, View | null, View]>([
     ['P is parked', 'P', 0, null, 'parked'],
     ['P with speed unknown', 'P', null, 'road', 'parked'],
