@@ -149,16 +149,6 @@ test('the gear strip shows below 15 km/h, and follows the gear', async ({ page }
   await expect(strip).toBeHidden();
 });
 
-test('the clock changes on the minute', async ({ page }) => {
-  await page.clock.install({ time: new Date(2026, 11, 22, 14, 10, 55) });
-  await page.goto('/');
-  await expect(page.getByTestId('clock')).toHaveText(/2:10 PM|14:10/);
-  await page.clock.runFor(4000);
-  await expect(page.getByTestId('clock')).toHaveText(/:10/);
-  await page.clock.runFor(2000);
-  await expect(page.getByTestId('clock')).toHaveText(/:11/);
-});
-
 test('parking messages, day and night', async ({ page }) => {
   await open(page, 'slow-parking', { night: true });
   await expect(page.getByRole('status')).toHaveText(['Close, front left', 'Very close, front right']);

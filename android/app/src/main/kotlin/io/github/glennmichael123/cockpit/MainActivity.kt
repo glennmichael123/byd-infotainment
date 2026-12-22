@@ -10,7 +10,6 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
-import android.text.format.DateFormat
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
@@ -116,7 +115,6 @@ class MainActivity : Activity() {
     /** Starts the data, once the page is loaded and on screen. */
     private fun feed() {
         if (!page.ready || !visible) return
-        toPage(JSONObject().put("type", "clock").put("hour12", !DateFormat.is24HourFormat(this)).toString())
         music.start()
         car.start()
     }

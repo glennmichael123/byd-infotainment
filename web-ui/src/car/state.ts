@@ -59,9 +59,8 @@ export const UNKNOWN_CAR: CarState = {
   brake: null,
 };
 
-/** Music and the clock setting come as separate small messages. */
+/** Music comes as a separate small message. */
 export type Music =
   { access: false } | { access: true; track: { title: string; artist: string; playing: boolean } | null };
 
-export type Message =
-  { type: 'car'; now: number; state: CarState } | { type: 'music'; music: Music } | { type: 'clock'; hour12: boolean };
+export type Message = { type: 'car'; now: number; state: CarState } | { type: 'music'; music: Music };

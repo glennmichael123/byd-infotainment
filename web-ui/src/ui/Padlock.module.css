@@ -8,7 +8,7 @@
 .padlock {
   display: block;
   overflow: visible;
-  color: var(--text);
+  color: var(--strong);
 }
 
 .shackle,

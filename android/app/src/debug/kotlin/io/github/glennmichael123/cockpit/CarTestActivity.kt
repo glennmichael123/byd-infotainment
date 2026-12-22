@@ -195,9 +195,17 @@ class CarTestActivity : Activity() {
             Probe("statistic.BYDAutoStatisticDevice", "getElecDrivingRangeValue"),
             Probe("statistic.BYDAutoStatisticDevice", "getFuelDrivingRangeValue"),
             Probe("light.BYDAutoLightDevice", "getTurnLightFlashState"),
-            Probe("light.BYDAutoLightDevice", "getLightStatus", 4),
-            Probe("light.BYDAutoLightDevice", "getLightStatus", 5),
-        ) + (1..4).map { Probe("tyre.BYDAutoTyreDevice", "getTyrePressureValue", it) } +
+            // The meaning of the numbers differs in BYD's own lists, so note the mode the car shows.
+            Probe("energy.BYDAutoEnergyDevice", "getOperationMode"),
+            // 1 is EV and 3 is HEV.
+            Probe("energy.BYDAutoEnergyDevice", "getEnergyMode"),
+            // 1 means no charging cable.
+            Probe("charging.BYDAutoChargingDevice", "getChargingGunState"),
+            // 1 is the parking lights, 2 low beam, 3 high beam, 4 and 5 the signals.
+        ) + (1..5).map { Probe("light.BYDAutoLightDevice", "getLightStatus", it) } +
+            // 1 is the driver, 2 beside the driver, 3 to 5 the back. A 1 means fastened.
+            (1..5).map { Probe("safetybelt.BYDAutoSafetyBeltDevice", "getSafetyBeltStatus", it) } +
+            (1..4).map { Probe("tyre.BYDAutoTyreDevice", "getTyrePressureValue", it) } +
             (1..9).map { Probe("radar.BYDAutoRadarDevice", "getRadarProbeState", it) } +
             (1..4).map { Probe("doorlock.BYDAutoDoorLockDevice", "getDoorLockStatus", it) } +
             (1..4).map { Probe("bodywork.BYDAutoBodyworkDevice", "getWindowState", it) } +

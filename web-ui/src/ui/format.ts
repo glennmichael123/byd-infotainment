@@ -13,10 +13,3 @@ export const wholeSpeed = (kmh: number) => String(Math.round(kmh));
 export function energyPercent({ batteryPercent: b, fuelPercent: f }: Pick<CarState, 'batteryPercent' | 'fuelPercent'>) {
   return b && f ? Math.round((b.value + f.value) / 2) : null;
 }
-
-export function clockText(time: Date, hour12: boolean) {
-  const minutes = String(time.getMinutes()).padStart(2, '0');
-  const hours = time.getHours();
-  if (!hour12) return `${String(hours).padStart(2, '0')}:${minutes}`;
-  return `${hours % 12 || 12}:${minutes} ${hours < 12 ? 'AM' : 'PM'}`;
-}

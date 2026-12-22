@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import styles from './ui.module.css';
 
 const Line = ({ size, children }: { size: number; children: ReactNode }) => (
   <svg
@@ -75,11 +76,15 @@ export const ArrowIcon = ({ side }: { side: 'left' | 'right' }) => (
   </svg>
 );
 
+/** Solid, like Tesla's: the empty part is a lighter gray and there is no outline. */
 export const BatteryIcon = ({ percent }: { percent: number }) => (
-  <svg aria-hidden="true" width="48" height="26.5" viewBox="0 0 58 32" fill="none">
-    <rect x="1.25" y="3.25" width="50.5" height="25.5" rx="8" stroke="currentColor" strokeWidth="2.5" opacity=".42" />
-    <path d="M54.5 11.6c1.7.7 2.8 2.4 2.8 4.4s-1.1 3.7-2.8 4.4z" fill="currentColor" opacity=".48" />
-    <rect x="5" y="7" width={(43 * percent) / 100} height="18" rx="4.6" fill="currentColor" />
+  <svg aria-hidden="true" width="54" height="22" viewBox="0 0 54 22" fill="currentColor">
+    <clipPath id="battery">
+      <rect width="50" height="22" rx="5" />
+    </clipPath>
+    <rect width="50" height="22" rx="5" opacity=".4" />
+    <path d="M51.5 7.5c1.5.5 2.5 1.8 2.5 3.5s-1 3-2.5 3.5z" opacity=".4" />
+    <rect width={percent / 2} height="22" clipPath="url(#battery)" />
   </svg>
 );
 export const SmallBatteryIcon = () => (
@@ -96,15 +101,52 @@ export const TyreIcon = () => (
     <path d="M12.00 10.00L12.00 5.40M13.90 11.38L18.28 9.96M13.18 13.62L15.88 17.34M10.82 13.62L8.12 17.34M10.10 11.38L5.72 9.96" />
   </Line>
 );
-/** The brake and the accelerator, with the one to press now dark and the other faint. */
+/** One pedal: a body with grooves, on an arm that fades out at the top. The gradients take the pedal's own color. */
+const Pedal = ({
+  name,
+  on,
+  body,
+  arm,
+  grooves,
+}: Record<'name' | 'body' | 'arm' | 'grooves', string> & { on: boolean }) => (
+  <g className={on ? styles.pedalOn : styles.pedalOff}>
+    <linearGradient id={`${name}-arm`} x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stopColor="currentColor" />
+      <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+    </linearGradient>
+    <linearGradient id={`${name}-shade`} x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stopOpacity=".5" />
+      <stop offset=".6" stopOpacity="0" />
+    </linearGradient>
+    <linearGradient id={`${name}-light`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="white" stopOpacity="0" />
+      <stop offset="1" stopColor="white" stopOpacity=".2" />
+    </linearGradient>
+    <path d={arm} fill={`url(#${name}-arm)`} />
+    <path d={arm} fill={`url(#${name}-shade)`} />
+    <path d={body} fill="currentColor" />
+    <path d={body} fill={`url(#${name}-light)`} />
+    <path d={grooves} stroke="black" strokeOpacity=".2" strokeWidth="6" strokeLinecap="round" />
+  </g>
+);
+
+/** The brake and the accelerator, with the one to press now in blue and the other faint. */
 export const PedalsIcon = ({ next }: { next: 'brake' | 'accelerator' }) => (
-  <svg aria-hidden="true" width="92" height="68" viewBox="0 0 92 68" fill="currentColor">
-    <g opacity={next === 'brake' ? 1 : 0.25}>
-      <rect x="23" y="2" width="8" height="30" rx="3" />
-      <rect x="2" y="26" width="50" height="38" rx="10" />
-      <path d="M15 36v18M27 36v18M39 36v18" stroke="var(--background)" strokeWidth="4" strokeLinecap="round" />
-    </g>
-    <rect x="66" y="12" width="22" height="52" rx="8" opacity={next === 'accelerator' ? 1 : 0.25} />
+  <svg aria-hidden="true" width="150" height="98" viewBox="0 0 150 98" fill="none">
+    <Pedal
+      name="brake"
+      on={next === 'brake'}
+      arm="M51 43 74 2h12L66 43z"
+      body="M9 41h58q8 0 8 8v21q0 7-3 13l-3 6q-3 7-10 7H17q-7 0-10-7l-3-6q-3-6-3-13V49q0-8 8-8z"
+      grooves="M12 51v26M22.4 51v34M32.8 51v34M43.2 51v34M53.6 51v34M64 51v26"
+    />
+    <Pedal
+      name="accelerator"
+      on={next === 'accelerator'}
+      arm="M125 25V2h14v23z"
+      body="M121 23h22q5 0 5 5l1 63q0 5-5 5h-24q-5 0-5-5l1-63q0-5 5-5z"
+      grooves="M124 33v53M132 33v53M140 33v53"
+    />
   </svg>
 );
 export const FuelIcon = () => (

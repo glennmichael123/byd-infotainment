@@ -9,7 +9,7 @@ const RANGE_SHOWN_MS = 5000;
 
 const Km = ({ value }: { value: number | null }) => <>{value === null ? DASH : Math.round(value)} km</>;
 
-/** Battery and fuel as one gauge, beside the clock. A tap shows how far each one goes, on its left, for 5 seconds. */
+/** Battery and fuel as one gauge, at the top right. A tap shows how far each one goes, on its left, for 5 seconds. */
 export function Battery() {
   const percent = useStore(car, (c) => energyPercent(c));
   const electric = useStore(car, (c) => c.electricRangeKm?.value ?? null);

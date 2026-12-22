@@ -96,9 +96,4 @@ describe('other messages', () => {
     expect(music({ access: true, track: { title: 5, playing: true } })).toBeNull();
     expect(music({})).toBeNull();
   });
-
-  it('reads the clock setting', () => {
-    expect(parseMessage('{"type":"clock","hour12":false}')).toEqual({ type: 'clock', hour12: false });
-    expect(parseMessage('{"type":"clock","hour12":"no"}')).toBeNull();
-  });
 });

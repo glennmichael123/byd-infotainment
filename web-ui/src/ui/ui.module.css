@@ -54,7 +54,7 @@
 .effort div {
   width: 6px;
   height: 230px;
-  background: var(--text);
+  background: var(--strong);
   transform: scaleY(0);
   transform-origin: top;
 }
@@ -94,9 +94,17 @@
   margin-bottom: 20px;
 }
 
-.prompt g,
-.prompt rect {
-  transition: opacity 0.3s;
+.pedalOn,
+.pedalOff {
+  color: var(--pedal);
+  transition:
+    color 0.3s,
+    opacity 0.3s;
+}
+
+.pedalOff {
+  color: var(--muted);
+  opacity: 0.5;
 }
 
 .openings {
@@ -111,8 +119,10 @@
 }
 
 .energy {
+  position: absolute;
+  right: 32px;
+  top: 37px;
   height: 44px;
-  margin-right: 32px;
   display: flex;
   align-items: center;
 }
@@ -162,21 +172,6 @@
 .ranges i {
   margin: 0 14px;
   font-style: normal;
-}
-
-.topRight {
-  position: absolute;
-  right: 32px;
-  top: 37px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-}
-
-.clock {
-  line-height: 44px;
-  font-size: 32px;
-  font-weight: 300;
 }
 
 .card {
@@ -367,8 +362,8 @@
 @media (prefers-reduced-motion: reduce) {
   .effort,
   .prompt,
-  .prompt g,
-  .prompt rect,
+  .pedalOn,
+  .pedalOff,
   .speed {
     transition: none;
   }

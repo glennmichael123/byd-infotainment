@@ -4,7 +4,7 @@ import { MusicCard, TyreCard, WheelLabels } from './ui/Cards.tsx';
 import { GearStrip } from './ui/GearStrip.tsx';
 import { Arrows, Messages } from './ui/Messages.tsx';
 import { EffortLine, Gear, Openings, Speed } from './ui/TopLeft.tsx';
-import { Clock } from './ui/Clock.tsx';
+import { Battery } from './ui/Battery.tsx';
 import { Padlock } from './ui/Padlock.tsx';
 import ui from './ui/ui.module.css';
 import { useFit } from './ui/useFit.ts';
@@ -60,7 +60,7 @@ export function App() {
           <Openings />
           <GearStrip />
           <Padlock narrow={area.narrow} />
-          <Clock />
+          <Battery />
           <Arrows />
           <Messages />
           <WheelLabels />

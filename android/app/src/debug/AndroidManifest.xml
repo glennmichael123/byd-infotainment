@@ -6,6 +6,14 @@
     <uses-permission android:name="android.permission.BYDAUTO_ADAS_GET" />
     <uses-permission android:name="android.permission.BYDAUTO_ADAS_COMMON" />
 
+    <!-- Only to see whether the car shares its belts, drive mode and charging cable. -->
+    <uses-permission android:name="android.permission.BYDAUTO_SAFETY_BELT_GET" />
+    <uses-permission android:name="android.permission.BYDAUTO_SAFETY_BELT_COMMON" />
+    <uses-permission android:name="android.permission.BYDAUTO_ENERGY_GET" />
+    <uses-permission android:name="android.permission.BYDAUTO_ENERGY_COMMON" />
+    <uses-permission android:name="android.permission.BYDAUTO_CHARGING_GET" />
+    <uses-permission android:name="android.permission.BYDAUTO_CHARGING_COMMON" />
+
     <application>
         <activity
             android:name=".CarTestActivity"
