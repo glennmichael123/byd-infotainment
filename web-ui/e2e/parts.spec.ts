@@ -136,9 +136,10 @@ test('the gear strip shows with the brake at a standstill, and follows the gear'
   for (const gear of ['P', 'R', 'N', 'D']) {
     await set({ gear, speedKmh: 0 });
     await expect(page.getByRole('img', { name: `Gear ${gear}` })).toBeVisible();
-    tops.push((await strip.locator('div').first().boundingBox())!.y);
+    tops.push((await page.getByTestId('strip-car').boundingBox())!.y);
   }
-  expect(tops.map((top) => Math.round(top - tops[0]!))).toEqual([0, 54, 108, 162]);
+  // Park, Reverse is down, Neutral is back in the middle, and Drive is up.
+  expect(tops.map((top) => Math.round(top - tops[0]!))).toEqual([0, 144, 0, -124]);
   await set({ brake: false });
   await expect(strip).toBeHidden();
   await set({ brake: null });

@@ -36,7 +36,7 @@ The same checks run on GitHub on every push. One of them compares every screen w
 The bar under the screen is the made-up car. It is only there while developing.
 
 - Pick one of the five screens, or **Play all**. `?screen=parked` in the address opens one directly.
-- **Brake pedal** presses the brake. At a standstill the gear strip appears, and the P, R, N and D buttons move the shifter.
+- **Brake pedal** presses the brake. At a standstill the gear strip appears, and the P, R, N and D buttons move the small car on it.
 - **More controls** changes every value, or makes it unknown. It also shows what the drawing costs.
 
 ## How the parts fit together
