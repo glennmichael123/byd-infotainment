@@ -8,7 +8,7 @@ A simple 3D cockpit app for a BYD Sealion 6 DM-i. The five screens in `web-ui` a
 2. Work through the issues in that order. Before starting one, check that everything under its "Needs first" line is done.
 3. On the Mac, stay with issues labelled `works on Mac`. The Android app can be looked at there in the `byd-cockpit` emulator, but without car data. Issues labelled `needs the car` can only be finished in the car.
 4. Read [docs/research.md](docs/research.md) before touching car data, cameras or blind spots. It says what is known and what is only a guess.
-5. The mockup in [design/mockup](design/mockup) is the approved look. Match it, except for the owner's later choices: the paint is Harbour Grey, not white; the battery sits beside P R N D, with the clock alone at the top right; the driving view is a bit further away, without the gray road and the blue path; and the gear strip has the letter R at the top and D at the bottom instead of arrows. The README says how to run it.
+5. The mockup in [design/mockup](design/mockup) is the approved look. Match it, except for the owner's later choices: the paint is Harbour Grey, not white; the battery sits beside P R N D, with the clock alone at the top right; the driving view is a bit further away, without the gray road and the blue path; and the gear strip has the letter R at the top and D at the bottom instead of arrows; the tyre card has a tyre icon instead of the words "Tyres psi"; and P R N D and the battery are a bit smaller. The README says how to run it.
 
 The owner chose to start the Android app before issue 2 was answered (22 December 2026). Issue 2 still decides whether the app can be installed in the car.
 
@@ -24,6 +24,7 @@ Run these in `web-ui`: `npm run dev`, `npm test`, `npm run test:screens`, `npm r
 - Unknown is never shown as clear. If the car doesn't share a value, the screen says so.
 - Nothing heavy, and nothing that runs in the background all the time.
 - Fill only the area above BYD's bottom buttons. Never cover them. No home button of our own.
+- The app must work in split screen beside BYD's navigation. Narrow windows (`narrow` in `web-ui/src/layout.ts`) have their own places for a few parts. Full screen stays as it is.
 - One battery gauge: the plain average of battery and fuel percent. No separate fuel gauge. No km normally: a tap on the battery shows the battery km and the fuel km for 5 seconds.
 - No CPU or memory readout on the screens. It was removed on purpose.
 - The gear strip shows while the brake is pressed at 2 km/h or lower, and follows the real shifter: up for R, down for D. For show only, never a control.

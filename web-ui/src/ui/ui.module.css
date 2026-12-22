@@ -4,16 +4,16 @@
 .gear {
   position: absolute;
   left: 32px;
-  top: 41px;
+  top: 44px;
   display: flex;
-  font-size: 36px;
+  font-size: 30px;
   line-height: 1;
   font-weight: 300;
   color: var(--muted);
 }
 
 .gear span + span {
-  margin-left: 26px;
+  margin-left: 22px;
 }
 
 .gear .current {
@@ -67,7 +67,7 @@
 
 .energy {
   position: absolute;
-  left: 262px;
+  left: 222px;
   top: 37px;
   height: 44px;
   display: flex;
@@ -91,14 +91,14 @@
 }
 
 .battery b {
-  font-size: 36px;
+  font-size: 30px;
   line-height: 1;
   font-weight: 300;
 }
 
 .battery svg {
   display: block;
-  margin-left: 12px;
+  margin-left: 10px;
 }
 
 .ranges {
@@ -326,4 +326,38 @@
   .appear {
     animation: none;
   }
+}
+
+/* Beside another app in split screen, where there is less space next to the car. */
+.narrow .notice {
+  left: auto;
+  right: 32px;
+  top: 96px;
+  transform: none;
+}
+
+.narrow .chip {
+  height: auto;
+  min-height: 60px;
+}
+
+.narrow .warning {
+  padding: 10px 0;
+  line-height: 1.15;
+}
+
+.narrow .warning span {
+  display: block;
+}
+
+/* Beside the car, which stands 80 px to the right here. */
+.narrow .wheel {
+  width: 120px;
+  margin-left: 20px;
+}
+
+.narrow .openings {
+  left: 370px;
+  top: 108px;
+  max-width: 480px;
 }

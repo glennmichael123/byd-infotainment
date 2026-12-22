@@ -17,7 +17,6 @@ import {
   TRACK,
   WINDOWS,
 } from './simulator.ts';
-import { Pedals } from './Pedals.tsx';
 import { ShiftBySliding } from './ShiftBySliding.tsx';
 import styles from './SimulatorPanel.module.css';
 
@@ -277,7 +276,6 @@ export default function SimulatorPanel() {
           </div>
         </div>
       )}
-      <Pedals />
       <ShiftBySliding />
     </aside>
   );

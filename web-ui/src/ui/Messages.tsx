@@ -6,13 +6,23 @@ import { useStore } from '../store.ts';
 import { ArrowIcon, UnavailableIcon, WarningIcon } from './icons.tsx';
 import styles from './ui.module.css';
 
+/** "Very close, rear left", on two lines when the window is narrow. */
+function Warning({ text }: { text: string }) {
+  const [near, where] = text.split(', ');
+  return (
+    <div className={styles.warning}>
+      <span>{near},</span> <span>{where}</span>
+    </div>
+  );
+}
+
 function CornerChip({ corner }: { corner: Corner }) {
   const level = useStore(screen, (s) => s.warnings[corner]);
   if (!level) return null;
   return (
     <div className={`${styles.chip} ${styles[corner]}`} role="status">
       <WarningIcon colour={level === 'close' ? 'caution' : 'danger'} />
-      {warningText(corner, level)}
+      <Warning text={warningText(corner, level)} />
     </div>
   );
 }

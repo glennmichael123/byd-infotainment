@@ -6,6 +6,7 @@ import { Arrows, Messages } from './ui/Messages.tsx';
 import { Gear, Openings, Speed } from './ui/TopLeft.tsx';
 import { Battery } from './ui/Battery.tsx';
 import { Clock } from './ui/Clock.tsx';
+import ui from './ui/ui.module.css';
 import { useFit } from './ui/useFit.ts';
 import { Guard } from './scene/Guard.tsx';
 import { carStatus } from './scene/status.ts';
@@ -47,7 +48,7 @@ export function App() {
           </Guard>
         )}
         <div
-          className={styles.layout}
+          className={`${styles.layout} ${area.narrow ? ui.narrow : ''}`}
           style={{ width: area.width, height: area.height, transform: `scale(${area.scale})` }}
         >
           <CarMessage />

@@ -15,21 +15,23 @@ export interface Pose {
   fov: number;
   /** Moves the picture up, in layout pixels, so the bottom cards don't cover the car. */
   shift: number;
+  /** Moves the picture right in a narrow window, so the gear strip doesn't cover anything. */
+  aside: number;
 }
 
-function pose(position: Vec3, lookAt: Vec3, fov: number, shift: number): Pose {
+function pose(position: Vec3, lookAt: Vec3, fov: number, shift: number, aside = 0): Pose {
   const x = position[0] - lookAt[0];
   const y = position[1] - lookAt[1];
   const z = position[2] - lookAt[2];
   const distance = Math.hypot(x, y, z);
-  return { distance, around: Math.atan2(x, -z), up: Math.asin(y / distance), lookAt, fov, shift };
+  return { distance, around: Math.atan2(x, -z), up: Math.asin(y / distance), lookAt, fov, shift, aside };
 }
 
 export const VIEWS: Record<View, Pose> = {
   // The owner's choice: a bit further away than in the mockup.
   road: pose([0, 7.8, -17.2], [0, 0.2, 5.2], 25.2, 34),
   above: pose([0, 13.6, -7.4], [0, 0, 0.15], 25, 30),
-  parked: pose([-6.2, 3.6, -8.2], [0, 0.55, 0], 27, 50),
+  parked: pose([-6.2, 3.6, -8.2], [0, 0.55, 0], 27, 50, 80),
 };
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -51,6 +53,7 @@ export function mixPose(a: Pose, b: Pose, k: number): Pose {
     ],
     fov: mix(a.fov, b.fov, k),
     shift: mix(a.shift, b.shift, k),
+    aside: mix(a.aside, b.aside, k),
   };
 }
 

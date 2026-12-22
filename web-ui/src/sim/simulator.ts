@@ -193,14 +193,14 @@ const typing = (e: KeyboardEvent) =>
   e.altKey ||
   (e.target instanceof Element && e.target.closest('input:not([type="checkbox"]), select') !== null);
 
-/** Hold W to accelerate and S to brake, the same as holding the pedals. */
+/** Hold W to accelerate and S to brake, like the real pedals. */
 const PEDAL_KEYS: Partial<Record<string, Pedal>> = { w: 'accelerator', s: 'brake' };
 function listenForPedalKeys() {
   const stop = new AbortController();
   const down = new Set<Pedal>();
   const push = (pedal: Pedal) => {
     const { gear } = sim.get();
-    // Like the pedal on the screen, which does nothing in P and N.
+    // The accelerator does nothing in P and N.
     if (pedal === 'brake' || (gear !== 'P' && gear !== 'N')) press(pedal);
   };
   addEventListener(

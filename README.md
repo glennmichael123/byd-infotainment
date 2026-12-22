@@ -33,12 +33,11 @@ Only lint runs on GitHub. The tests are there to run by hand when they help.
 
 ## The simulator
 
-The two pedals at the bottom drive a made-up car. They are only there while developing.
+The keyboard drives a made-up car. This is only there while developing.
 
-- Hold the **accelerator** or **brake** pedal to drive. With neither pressed the car slowly loses speed.
+- Hold **W** to accelerate and **S** to brake. With neither pressed the car slowly loses speed.
 - Once the car has stopped, the brake stays down until you tap it or press the accelerator. The gear strip appears: slide its small car up for R, down for D, or to the middle for P. A tap in the middle swaps P and N. In the car the strip can't be touched.
 - The made-up doors lock at 20 km/h and unlock in P, so you can see the padlock beside the clock snap shut. Tap the padlock to lock or unlock by hand.
-- Hold **W** to accelerate and **S** to brake, the same as holding the pedals.
 - Press **J** to signal left and **L** to signal right. The same key again turns it off.
 - Press **C** on the keyboard for everything else, and again to hide it. Pick one of the five screens, or **Play all**. `?screen=parked` in the address opens one directly.
 - Those controls also change every value, or make it unknown, and show what the drawing costs.

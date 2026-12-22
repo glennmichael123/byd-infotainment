@@ -9,6 +9,10 @@ const SIZES = [
   [1920, 1200],
   [1280, 640],
   [2560, 1300],
+  // Split screen: a third, half and two thirds.
+  [640, 990],
+  [960, 990],
+  [1280, 990],
 ] as const;
 
 /** The box of every part that shows, in real pixels. */
@@ -61,9 +65,7 @@ test('unknown values show a dash, and nothing is made up', async ({ page }) => {
   await expect(page.getByTestId('speed')).toHaveText('–');
   await expect(page.getByRole('img', { name: 'Gear unknown' })).toBeVisible();
   await expect(page.getByTestId('battery')).toHaveText('–%');
-  await expect(page.getByRole('region', { name: 'Tyre pressure' })).toHaveText(
-    'Tyrespsi36Front L–Front R35Rear L–Rear R',
-  );
+  await expect(page.getByRole('region', { name: 'Tyre pressure' })).toHaveText('36Front L–Front R35Rear L–Rear R');
 });
 
 test('the speed never moves sideways', async ({ page }) => {

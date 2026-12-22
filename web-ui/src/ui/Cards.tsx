@@ -4,7 +4,7 @@ import { arrived, screen } from '../cockpit.ts';
 import { useStore } from '../store.ts';
 import { project, VIEWS, WHEELS } from '../views.ts';
 import { DASH } from './format.ts';
-import { NextIcon, NoteIcon, PauseIcon, PlayIcon, PreviousIcon } from './icons.tsx';
+import { NextIcon, NoteIcon, PauseIcon, PlayIcon, PreviousIcon, TyreIcon } from './icons.tsx';
 import styles from './ui.module.css';
 
 export function MusicCard() {
@@ -61,12 +61,8 @@ export function TyreCard() {
   const parked = useStore(screen, (s) => s.view === 'parked');
   if (parked) return null;
   return (
-    <section className={styles.tyres} aria-label="Tyre pressure">
-      <span>
-        Tyres
-        <br />
-        psi
-      </span>
+    <section className={styles.tyres} aria-label="Tyre pressure in psi">
+      <TyreIcon />
       {TYRES.map((tyre) => (
         <div key={tyre}>
           <b>

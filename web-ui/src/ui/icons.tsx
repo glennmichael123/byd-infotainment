@@ -76,7 +76,7 @@ export const ArrowIcon = ({ side }: { side: 'left' | 'right' }) => (
 );
 
 export const BatteryIcon = ({ percent }: { percent: number }) => (
-  <svg aria-hidden="true" width="58" height="32" viewBox="0 0 58 32" fill="none">
+  <svg aria-hidden="true" width="48" height="26.5" viewBox="0 0 58 32" fill="none">
     <rect x="1.25" y="3.25" width="50.5" height="25.5" rx="8" stroke="currentColor" strokeWidth="2.5" opacity=".42" />
     <path d="M54.5 11.6c1.7.7 2.8 2.4 2.8 4.4s-1.1 3.7-2.8 4.4z" fill="currentColor" opacity=".48" />
     <rect x="5" y="7" width={(43 * percent) / 100} height="18" rx="4.6" fill="currentColor" />
@@ -86,6 +86,14 @@ export const SmallBatteryIcon = () => (
   <Line size={34}>
     <rect x="2" y="7" width="17" height="10" rx="2.6" />
     <path d="M21.8 10.5v3M11.2 9l-2 3h2.8l-2 3" />
+  </Line>
+);
+/** A wheel from the side: a thick tyre, and a rim with five spokes. */
+export const TyreIcon = () => (
+  <Line size={60}>
+    <circle cx="12" cy="12" r="9.6" strokeWidth="2.8" />
+    <circle cx="12" cy="12" r="1.7" />
+    <path d="M12.00 10.00L12.00 5.40M13.90 11.38L18.28 9.96M13.18 13.62L15.88 17.34M10.82 13.62L8.12 17.34M10.10 11.38L5.72 9.96" />
   </Line>
 );
 export const FuelIcon = () => (

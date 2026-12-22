@@ -75,7 +75,7 @@ export class Stage {
     const area = fit(width, height);
     view.width = area.width;
     view.height = area.height;
-    view.x = (DESIGN.width - area.width) / 2;
+    view.x = (DESIGN.width - area.width) / 2 - (area.narrow ? pose.aside : 0);
     view.y = pose.shift + (DESIGN.height - area.height) / 2;
     camera.fov = pose.fov;
     camera.position.set(...cameraPosition(pose));
