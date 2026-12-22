@@ -74,3 +74,22 @@ export const ArrowIcon = ({ side }: { side: 'left' | 'right' }) => (
     />
   </svg>
 );
+
+export const BatteryIcon = ({ percent }: { percent: number }) => (
+  <svg aria-hidden="true" width="58" height="32" viewBox="0 0 58 32" fill="none">
+    <rect x="1.25" y="3.25" width="50.5" height="25.5" rx="8" stroke="currentColor" strokeWidth="2.5" opacity=".42" />
+    <path d="M54.5 11.6c1.7.7 2.8 2.4 2.8 4.4s-1.1 3.7-2.8 4.4z" fill="currentColor" opacity=".48" />
+    <rect x="5" y="7" width={(43 * percent) / 100} height="18" rx="4.6" fill="currentColor" />
+  </svg>
+);
+export const SmallBatteryIcon = () => (
+  <Line size={34}>
+    <rect x="2" y="7" width="17" height="10" rx="2.6" />
+    <path d="M21.8 10.5v3M11.2 9l-2 3h2.8l-2 3" />
+  </Line>
+);
+export const FuelIcon = () => (
+  <Line size={32}>
+    <path d="M4.5 20.5V5.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v15M3 20.5h12M4.5 10.5h9M13.5 13h1.7a1.6 1.6 0 0 1 1.6 1.6v2.2a1.7 1.7 0 0 0 3.4 0V9l-3.4-3.4" />
+  </Line>
+);

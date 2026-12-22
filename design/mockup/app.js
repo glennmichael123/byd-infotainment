@@ -163,12 +163,13 @@ const HOLD = [5.5, 6, 6.5, 7.5, 6];
 let screen = 0, playing = false, heldFor = 0;
 const go = i => { screen = i; heldFor = 0; Object.assign(st, BASE, SCREENS[i][1]); if (st.note) $('cm').innerHTML = NOTES[st.note][1] + '<span>' + NOTES[st.note][0] + '</span>'; sync(); };
 const buttons = SCREENS.map(([name], i) => { const b = document.createElement('button'); b.type = 'button'; b.id = 's' + i; b.textContent = name; b.onclick = () => { playing = false; go(i); }; return b; });
-const play = document.createElement('button'), stats = document.createElement('button'), full = document.createElement('button');
-for (const [b, id, label] of [[play, 'play', ''], [stats, 'tstats', 'Hide CPU and memory'], [full, 'full', 'Full screen']]) { b.type = 'button'; b.id = id; b.className = 'alt'; b.textContent = label; }
-stats.onclick = () => { const off = $('stats').classList.toggle('off'); stats.textContent = off ? 'Show CPU and memory' : 'Hide CPU and memory'; };
+const play = document.createElement('button'), full = document.createElement('button');
+for (const [b, id, label] of [[play, 'play', ''], [full, 'full', 'Full screen']]) { b.type = 'button'; b.id = id; b.className = 'alt'; b.textContent = label; }
 play.onclick = () => { playing = !playing; if (playing) heldFor = 1e3; sync(); };
 full.onclick = () => $('stage').requestFullscreen().catch(() => { full.textContent = 'Full screen not available here'; });
-$('ctl').append(...buttons, play, stats, full);
+$('ctl').append(...buttons, play, full);
+let kmTimer; // both distances show for 5 seconds
+$('lv').onclick = () => { clearTimeout(kmTimer); if (!$('km').classList.toggle('off')) kmTimer = setTimeout(() => $('km').classList.add('off'), 5000); };
 function sync() {
   buttons.forEach((b, i) => b.setAttribute('aria-pressed', i === screen)); play.textContent = playing ? 'Pause' : 'Play all';
   [...$('gear').children].forEach(e => e.classList.toggle('is', e.textContent === st.gear)); $('gear').setAttribute('aria-label', 'Gear ' + st.gear);

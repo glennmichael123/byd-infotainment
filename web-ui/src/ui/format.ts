@@ -7,15 +7,11 @@ export const DASH = '–';
 export const wholeSpeed = (kmh: number) => String(Math.round(kmh));
 
 /**
- * One gauge for both: the plain average of battery and fuel percent, and both ranges
- * added. If either is unknown the answer is unknown, never an average with a gap.
+ * One gauge for both: the plain average of battery and fuel percent. If either is unknown
+ * the answer is unknown, never an average with a gap.
  */
-export function energy(car: Pick<CarState, 'batteryPercent' | 'fuelPercent' | 'electricRangeKm' | 'fuelRangeKm'>) {
-  const { batteryPercent: b, fuelPercent: f, electricRangeKm: e, fuelRangeKm: r } = car;
-  return {
-    percent: b && f ? Math.round((b.value + f.value) / 2) : null,
-    rangeKm: e && r ? Math.round(e.value + r.value) : null,
-  };
+export function energyPercent({ batteryPercent: b, fuelPercent: f }: Pick<CarState, 'batteryPercent' | 'fuelPercent'>) {
+  return b && f ? Math.round((b.value + f.value) / 2) : null;
 }
 
 export function clockText(time: Date, hour12: boolean) {

@@ -26,6 +26,9 @@ for (const [width, height] of SIZES) {
         parking: { frontLeft: 'veryClose', frontRight: 'veryClose', rearLeft: 'veryClose', rearRight: 'unknown' },
         speedKmh: screen === 'driving-day' ? 110 : 3,
       });
+      // The widest it gets: both distances showing.
+      await page.getByTestId('battery').click();
+      await expect(page.getByTestId('ranges')).toBeVisible();
       const all = await boxes(page);
       expect(all.length).toBeGreaterThan(5);
       for (const [i, a] of all.entries()) {
@@ -49,15 +52,13 @@ test('unknown values show a dash, and nothing is made up', async ({ page }) => {
     fuelPercent: null,
     electricRangeKm: null,
     tyresPsi: { fl: 36, fr: null, rl: 35, rr: null },
-    usage: { cpuPercent: null, memoryMb: 210 },
   });
   await expect(page.getByTestId('speed')).toHaveText('–');
   await expect(page.getByRole('img', { name: 'Gear unknown' })).toBeVisible();
-  await expect(page.getByTestId('battery')).toHaveText('– km–%');
+  await expect(page.getByTestId('battery')).toHaveText('–%');
   await expect(page.getByRole('region', { name: 'Tyre pressure' })).toHaveText(
     'Tyrespsi36Front L–Front R35Rear L–Rear R',
   );
-  await expect(page.getByTestId('usage')).toHaveText('CPU –% · Memory 210 MB');
 });
 
 test('the speed never moves sideways', async ({ page }) => {
@@ -98,17 +99,26 @@ test('music: long names, paused, nothing playing, and asking for access only whe
   await expect(allow).toBeVisible();
 });
 
-test('holding the battery hides the CPU line, and it stays hidden', async ({ page }) => {
-  await open(page, 'driving-day');
-  const usage = page.getByTestId('usage');
-  await page.getByTestId('battery').click();
-  await expect(usage).toBeVisible();
-  await page.getByTestId('battery').click({ delay: 800 });
-  await expect(usage).toHaveCount(0);
-  await open(page, 'driving-day');
-  await expect(usage).toHaveCount(0);
-  await page.getByTestId('battery').click({ delay: 800 });
-  await expect(usage).toBeVisible();
+test('a tap on the battery shows both distances, and they hide after 5 seconds', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/?screen=driving-day');
+  const battery = page.getByTestId('battery');
+  const ranges = page.getByTestId('ranges');
+  await expect(battery).toHaveText('76%');
+  await expect(ranges).toHaveCount(0);
+
+  await battery.click();
+  await expect(ranges).toHaveText('68 km•610 km');
+  await page.clock.runFor(4500);
+  await expect(ranges).toBeVisible();
+  await page.clock.runFor(1000);
+  await expect(ranges).toHaveCount(0);
+
+  await battery.click();
+  await page.evaluate(() => window.simulator!.change({ electricRangeKm: null }));
+  await expect(ranges).toHaveText('– km•610 km');
+  await battery.click();
+  await expect(ranges).toHaveCount(0);
 });
 
 test('the clock changes on the minute', async ({ page }) => {
@@ -143,6 +153,6 @@ test('without WebGL 2 there is a plain message and everything else still shows',
   await open(page, 'slow-parking');
   await expect(page.getByText("The 3D car can't be shown on this screen.")).toBeVisible();
   await expect(page.getByTestId('speed')).toHaveText('3');
-  await expect(page.getByTestId('battery')).toHaveText('678 km76%');
+  await expect(page.getByTestId('battery')).toHaveText('76%');
   await expect(page.getByRole('status')).toHaveCount(2);
 });

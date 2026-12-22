@@ -75,16 +75,6 @@ export function parseMessage(json: string): Message | null {
       if (title === undefined || playing === undefined) return null;
       return { type: 'music', music: { access, track: { title, artist: artist ?? '', playing } } };
     }
-    case 'usage': {
-      if (!isFields(v.usage)) return null;
-      return {
-        type: 'usage',
-        usage: {
-          cpuPercent: percent(v.usage.cpuPercent) ?? null,
-          memoryMb: between(0, 100_000)(v.usage.memoryMb) ?? null,
-        },
-      };
-    }
     case 'clock': {
       const hour12 = bool(v.hour12);
       return hour12 === undefined ? null : { type: 'clock', hour12 };

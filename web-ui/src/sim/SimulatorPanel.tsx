@@ -154,12 +154,6 @@ export default function SimulatorPanel() {
               options={Object.keys(MUSIC) as (keyof typeof MUSIC)[]}
               onChange={(v) => change({ music: v ? MUSIC[v] : { access: true, track: null } })}
             />
-            <Choice
-              label="CPU and memory"
-              value={s.usage.cpuPercent === null ? null : 'sample'}
-              options={['sample']}
-              onChange={(v) => change({ usage: v ? BASE.usage : { cpuPercent: null, memoryMb: null } })}
-            />
           </div>
           <div className={styles.row}>
             <label>

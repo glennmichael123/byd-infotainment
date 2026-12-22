@@ -1,5 +1,5 @@
 import { onCommand, receive } from '../car/stores.ts';
-import type { CarState, Corner, Gear, Music, Near, Signal, Tyre, Usage } from '../car/state.ts';
+import type { CarState, Corner, Gear, Music, Near, Signal, Tyre } from '../car/state.ts';
 import { createStore } from '../store.ts';
 
 /** A made-up car for working on a Mac. null = the car doesn't say. Development only. */
@@ -16,7 +16,6 @@ export interface SimCar {
   fuelRangeKm: number | null;
   tyresPsi: Record<Tyre, number | null> | null;
   music: Music;
-  usage: Usage;
 }
 
 const CLEAR: Record<Corner, Near> = { frontLeft: 'clear', frontRight: 'clear', rearLeft: 'clear', rearRight: 'clear' };
@@ -35,7 +34,6 @@ export const BASE: SimCar = {
   fuelRangeKm: 610,
   tyresPsi: { fl: 36, fr: 36, rl: 35, rr: 35 },
   music: { access: true, track: TRACK },
-  usage: { cpuPercent: 12, memoryMb: 210 },
 };
 
 /** One for each screen in the mockup. Anything not listed is known and clear. */
@@ -70,7 +68,7 @@ const FASTER = 13;
 const SLOWER = 24;
 
 let speed = 0;
-let shown: string[] = [];
+let shownMusic = '';
 
 function sendAll(now: number) {
   const s = sim.get();
@@ -90,9 +88,9 @@ function sendAll(now: number) {
   };
   // The same JSON and the same way in as the real car.
   receive(JSON.stringify({ type: 'car', now, state }));
-  const slow = [JSON.stringify({ type: 'music', music: s.music }), JSON.stringify({ type: 'usage', usage: s.usage })];
-  slow.forEach((json, i) => json !== shown[i] && receive(json));
-  shown = slow;
+  const music = JSON.stringify({ type: 'music', music: s.music });
+  if (music !== shownMusic) receive(music);
+  shownMusic = music;
 }
 
 /** Changes the made-up car. The speed gets there like a real car, unless `now` is set. */

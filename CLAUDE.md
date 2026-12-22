@@ -20,8 +20,8 @@ Don't start the Android app until issue 2 is answered in the car. It decides whe
 - Unknown is never shown as clear. If the car doesn't share a value, the screen says so.
 - Nothing heavy, and nothing that runs in the background all the time.
 - Fill only the area above BYD's bottom buttons. Never cover them. No home button of our own.
-- One battery gauge: the plain average of battery and fuel percent, with the total range. No separate fuel gauge.
-- The tiny line at the top right shows CPU and memory only.
+- One battery gauge: the plain average of battery and fuel percent. No separate fuel gauge. No km normally: a tap on the battery shows the battery km and the fuel km for 5 seconds.
+- No CPU or memory readout on the screens. It was removed on purpose.
 - This is not a safety system. Testing never distracts the driver.
 - The repo is public. Never commit keys, the VIN, plate numbers, locations or other personal details.
 

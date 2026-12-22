@@ -33,7 +33,6 @@ Do these while parked.
 | Installing over Wi-Fi | Works with `adb` if wireless debugging can be turned on. An iPhone hotspot [may not work since iOS 18](https://developer.apple.com/forums/thread/773086), so use home Wi-Fi or a travel router | Likely |
 | Speed, gear, battery, fuel, tyres | The car's system has channels for these. In [a test on another BYD](https://github.com/shihabal3amri/DiPlay/issues/706), a normal app was refused. Other apps read them through a helper that uses wireless debugging | Unproven here |
 | Speed backup | GPS, with a short lag and gaps in tunnels and car parks | Works on Android in general |
-| CPU and memory | An Android app can measure its own use, but not the whole system's | Sure |
 | Car's home buttons | BYD's bottom buttons stay on screen, so the app fills only the area above them | Seen by the owner |
 
 ## Blind spots: after the first version
@@ -177,8 +176,8 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 - A normal app: no root, no firmware changes, no Google Play Services.
 - It only reads from the car and never controls it.
 - The wheels don't spin. Only the road moves, which keeps the app light.
-- One battery gauge shows the plain average of battery and fuel percent, with the total range.
-- A tiny line shows CPU and memory only.
+- One battery gauge shows the plain average of battery and fuel percent. Tapping it shows the distance for battery and for fuel, and they hide after 5 seconds (22 December 2026).
+- No CPU or memory line on the screens (removed 22 December 2026).
 - No home button of our own.
 - When the car doesn't share a value, the screen says so. Unknown never looks like "clear".
 - React, TypeScript and React Three Fiber for the screens, inside a small Kotlin app.

@@ -54,42 +54,60 @@
   letter-spacing: -0.02em;
 }
 
-.battery {
+.energy {
   position: absolute;
   right: 32px;
   top: 37px;
   height: 44px;
   display: flex;
   align-items: center;
-  font-size: 26px;
-  line-height: 1;
-  color: var(--muted);
-  cursor: default;
-  user-select: none;
-  touch-action: none;
+}
+
+.battery {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 /* A bigger area to press, without moving anything. */
 .battery::after {
   content: '';
   position: absolute;
-  top: -20px;
+  top: -37px;
   right: -32px;
-  bottom: -8px;
+  bottom: -6px;
   left: -20px;
 }
 
 .battery b {
-  margin-left: 18px;
   font-size: 36px;
+  line-height: 1;
   font-weight: 300;
-  color: var(--text);
 }
 
 .battery svg {
   display: block;
   margin-left: 12px;
-  color: var(--text);
+}
+
+.ranges {
+  display: flex;
+  align-items: center;
+  margin-right: 30px;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ranges span {
+  display: flex;
+  margin-right: 8px;
+}
+
+.ranges i {
+  margin: 0 14px;
+  font-style: normal;
 }
 
 .clock {
@@ -100,16 +118,6 @@
   line-height: 44px;
   font-size: 32px;
   font-weight: 300;
-}
-
-.usage {
-  position: absolute;
-  right: 32px;
-  top: 6px;
-  font-size: 20px;
-  line-height: 1.2;
-  color: var(--muted);
-  white-space: nowrap;
 }
 
 .card {
