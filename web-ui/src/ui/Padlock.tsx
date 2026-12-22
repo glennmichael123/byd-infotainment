@@ -6,12 +6,17 @@ import styles from './Padlock.module.css';
 
 const LABELS = { locked: 'Locked', unlocked: 'Unlocked', unknown: 'Lock status unknown' };
 
-/**
- * Just above the car. Open or closed like the doors. It snaps shut when they lock, for example when the car locks
- * itself as it drives off, and then goes away, so no padlock means locked. For show only: a tap does nothing. A question mark means the car
- * doesn't say.
- */
+/** Just above the car, and only in P. */
 export function Padlock({ narrow }: { narrow: boolean }) {
+  const parked = useStore(screen, (s) => s.view === 'parked');
+  return parked ? <Lock narrow={narrow} /> : null;
+}
+
+/**
+ * Open or closed like the doors. It snaps shut when they lock, and then goes away, so no padlock
+ * in P means locked. For show only: a tap does nothing. A question mark means the car doesn't say.
+ */
+function Lock({ narrow }: { narrow: boolean }) {
   const place = useRef<HTMLDivElement>(null);
   // Stays above the car while the camera moves, written straight to the page and not through React.
   useEffect(() => {

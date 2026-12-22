@@ -11,7 +11,7 @@ export interface Screen {
   warnings: Warnings;
   /** Shown when some or all corners are unknown, so silence is never taken for "clear". */
   notice: string | null;
-  /** The padlock above the car, on every screen. */
+  /** The padlock above the car, shown while parked. */
   lock: Lock;
   /** Windows and boot that are surely open, whose glass lights up. Only while parked. */
   open: readonly Glass[];

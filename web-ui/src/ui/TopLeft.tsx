@@ -4,6 +4,7 @@ import { car } from '../car/stores.ts';
 import { motion, onFrame, screen } from '../cockpit.ts';
 import { useStore } from '../store.ts';
 import { DASH, wholeSpeed } from './format.ts';
+import { BrakeIcon } from './icons.tsx';
 import styles from './ui.module.css';
 
 const GEARS: GearName[] = ['P', 'R', 'N', 'D'];
@@ -21,7 +22,7 @@ export function Gear() {
   );
 }
 
-/** What is open, under the word Parked. Read only. */
+/** What is open, at the top while parked. Read only. */
 export function Openings() {
   const text = useStore(screen, (s) => s.openText);
   if (!text) return null;
@@ -54,6 +55,19 @@ export function EffortLine() {
   );
 }
 
+/** While parked: how to get going. Pressing the brake brings the gear strip in its place. */
+function BrakePrompt() {
+  // Only when the car says the brake is not pressed. If that is unknown there is nothing to ask.
+  const waiting = useStore(car, (c) => c.brake?.value === false);
+  if (!waiting) return null;
+  return (
+    <div className={`${styles.prompt} ${styles.appear}`} data-testid="prompt">
+      <BrakeIcon />
+      Press and hold brake
+    </div>
+  );
+}
+
 export function Speed() {
   const parked = useStore(car, (c) => c.gear?.value === 'P');
   const known = useStore(car, (c) => c.speedKmh !== null);
@@ -69,7 +83,7 @@ export function Speed() {
     return onFrame(write);
   }, [known, parked]);
 
-  if (parked) return <div className={`${styles.parked} ${styles.appear}`}>Parked</div>;
+  if (parked) return <BrakePrompt />;
   return (
     <div className={styles.speed}>
       <b ref={number} data-testid="speed" />

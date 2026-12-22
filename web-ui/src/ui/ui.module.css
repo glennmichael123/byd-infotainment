@@ -65,15 +65,11 @@
 
 /* They move over for the gear strip, at the same pace. */
 .effort,
-.speed,
-.parked,
-.openings {
+.speed {
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.withStrip .speed,
-.withStrip .parked,
-.withStrip .openings {
+.withStrip .speed {
   transform: translateX(104px);
 }
 
@@ -82,21 +78,25 @@
   transform: translateX(93px);
 }
 
-.parked {
+.prompt {
   position: absolute;
-  left: 28px;
-  top: 98px;
-  font-size: 104px;
-  font-weight: 200;
+  left: 34px;
+  top: 112px;
+  font-size: 28px;
   line-height: 1;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+.prompt svg {
+  display: block;
+  margin-bottom: 20px;
 }
 
 .openings {
   position: absolute;
-  left: 34px;
-  top: 216px;
-  font-size: 32px;
+  left: 370px;
+  top: 106px;
+  font-size: 26px;
   line-height: 1.3;
   white-space: pre-line;
   font-weight: 300;
@@ -359,9 +359,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .effort,
-  .speed,
-  .parked,
-  .openings {
+  .speed {
     transition: none;
   }
 
@@ -392,8 +390,5 @@
 }
 
 .narrow .openings {
-  left: 370px;
-  top: 106px;
   max-width: 480px;
-  font-size: 26px;
 }

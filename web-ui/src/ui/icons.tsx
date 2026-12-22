@@ -96,6 +96,15 @@ export const TyreIcon = () => (
     <path d="M12.00 10.00L12.00 5.40M13.90 11.38L18.28 9.96M13.18 13.62L15.88 17.34M10.82 13.62L8.12 17.34M10.10 11.38L5.72 9.96" />
   </Line>
 );
+/** The brake, with the accelerator faint beside it. */
+export const BrakeIcon = () => (
+  <svg aria-hidden="true" width="92" height="68" viewBox="0 0 92 68" fill="currentColor">
+    <rect x="23" y="2" width="8" height="30" rx="3" />
+    <rect x="2" y="26" width="50" height="38" rx="10" />
+    <path d="M15 36v18M27 36v18M39 36v18" stroke="var(--background)" strokeWidth="4" strokeLinecap="round" />
+    <rect x="66" y="12" width="22" height="52" rx="8" opacity=".25" />
+  </svg>
+);
 export const FuelIcon = () => (
   <Line size={32}>
     <path d="M4.5 20.5V5.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v15M3 20.5h12M4.5 10.5h9M13.5 13h1.7a1.6 1.6 0 0 1 1.6 1.6v2.2a1.7 1.7 0 0 0 3.4 0V9l-3.4-3.4" />
