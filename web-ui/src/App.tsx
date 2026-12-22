@@ -3,7 +3,7 @@ import styles from './App.module.css';
 import { MusicCard, TyreCard, WheelLabels } from './ui/Cards.tsx';
 import { GearStrip } from './ui/GearStrip.tsx';
 import { Arrows, Messages } from './ui/Messages.tsx';
-import { Gear, Speed, Windows } from './ui/TopLeft.tsx';
+import { Gear, Openings, Speed } from './ui/TopLeft.tsx';
 import { Battery } from './ui/Battery.tsx';
 import { Clock } from './ui/Clock.tsx';
 import { useFit } from './ui/useFit.ts';
@@ -53,7 +53,7 @@ export function App() {
           <CarMessage />
           <Gear />
           <Speed />
-          <Windows />
+          <Openings />
           <GearStrip />
           <Battery />
           <Clock />

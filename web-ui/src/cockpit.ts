@@ -11,8 +11,8 @@ export const screen = createStore<Screen>({
   warnings: {},
   notice: null,
   lock: 'unknown',
-  openWindows: [],
-  windows: null,
+  open: [],
+  openText: null,
 });
 /** Whether a signalling lamp is lit at this moment. The arrow and the 3D lamp both follow it. */
 export const blinkOn = createStore(false);
@@ -83,7 +83,7 @@ function update() {
   }
 
   const before = { ...target };
-  const lit = screen.get().openWindows.join();
+  const lit = screen.get().open.join();
   target.speedKmh = state.speedKmh?.value ?? null;
   target.view = next.view;
   // Not knowing whether it is night is no reason to change the colours.
@@ -91,7 +91,7 @@ function update() {
   target.signal = state.signal?.value ?? 'off';
   target.warnings = held.warnings;
   screen.set({ ...next, warnings: held.warnings });
-  if (JSON.stringify(before) !== JSON.stringify(target) || lit !== next.openWindows.join()) wake();
+  if (JSON.stringify(before) !== JSON.stringify(target) || lit !== next.open.join()) wake();
 }
 
 export function startCockpit() {

@@ -47,6 +47,7 @@ function carState(v: Fields, now: number): CarState {
     parking: reading(v.parking, now, each(CORNERS, oneOf('clear', 'close', 'veryClose', 'unknown'), 'unknown')),
     locked: reading(v.locked, now, each<Corner, boolean | null>(CORNERS, bool, null)),
     windowsOpen: reading(v.windowsOpen, now, each<Corner, boolean | null>(CORNERS, bool, null)),
+    bootOpen: reading(v.bootOpen, now, bool),
     night: reading(v.night, now, bool),
     brake: reading(v.brake, now, bool),
   };

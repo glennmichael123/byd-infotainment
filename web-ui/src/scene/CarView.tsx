@@ -42,7 +42,7 @@ function Scene({ smooth }: { smooth: boolean }) {
       motion,
       signal === 'left' || signal === 'hazard',
       signal === 'right' || signal === 'hazard',
-      screen.get().openWindows,
+      screen.get().open,
     );
   }, 1);
   return null;

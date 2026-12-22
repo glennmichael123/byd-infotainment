@@ -21,12 +21,12 @@ export function Gear() {
   );
 }
 
-/** Which windows are open, under the word Parked. Read only. */
-export function Windows() {
-  const text = useStore(screen, (s) => s.windows);
+/** What is open, under the word Parked. Read only. */
+export function Openings() {
+  const text = useStore(screen, (s) => s.openText);
   if (!text) return null;
   return (
-    <div className={`${styles.windows} ${styles.appear}`} role="status" data-testid="windows">
+    <div className={`${styles.openings} ${styles.appear}`} role="status" data-testid="openings">
       {text}
     </div>
   );

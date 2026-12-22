@@ -10,9 +10,12 @@ export type Near = 'clear' | 'close' | 'veryClose' | 'unknown';
 export type Gear = 'P' | 'R' | 'N' | 'D';
 export type Signal = 'off' | 'left' | 'right' | 'hazard';
 export type Corner = 'frontLeft' | 'frontRight' | 'rearLeft' | 'rearRight';
+/** The glass that can light up: a door's window, or the rear glass for the boot. */
+export type Glass = Corner | 'boot';
 export type Tyre = 'fl' | 'fr' | 'rl' | 'rr';
 
 export const CORNERS: readonly Corner[] = ['frontLeft', 'frontRight', 'rearLeft', 'rearRight'];
+export const GLASS: readonly Glass[] = [...CORNERS, 'boot'];
 export const TYRES: readonly Tyre[] = ['fl', 'fr', 'rl', 'rr'];
 
 /** The only thing the screens read. The simulator, recorded drives and the car all make it. */
@@ -32,6 +35,7 @@ export interface CarState {
   locked: Reading<Record<Corner, boolean | null>>;
   /** Each window: true = open, even a little, false = closed, null = the car doesn't say. */
   windowsOpen: Reading<Record<Corner, boolean | null>>;
+  bootOpen: Reading<boolean>;
   night: Reading<boolean>;
   /** true = the brake pedal is pressed. Only used to show the gear strip. */
   brake: Reading<boolean>;
@@ -50,6 +54,7 @@ export const UNKNOWN_CAR: CarState = {
   parking: null,
   locked: null,
   windowsOpen: null,
+  bootOpen: null,
   night: null,
   brake: null,
 };

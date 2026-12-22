@@ -19,6 +19,7 @@ const LIMITS: Record<Exclude<keyof CarState, 'speedFromGps'>, number> = {
   parking: 500,
   locked: 1000,
   windowsOpen: 1000,
+  bootOpen: 1000,
   night: 60_000,
   batteryPercent: 60_000,
   electricRangeKm: 60_000,

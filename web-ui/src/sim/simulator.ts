@@ -14,6 +14,7 @@ export interface SimCar {
   parking: Record<Corner, Near> | null;
   locked: Record<Corner, boolean | null> | null;
   windowsOpen: Record<Corner, boolean | null> | null;
+  bootOpen: boolean | null;
   batteryPercent: number | null;
   electricRangeKm: number | null;
   fuelPercent: number | null;
@@ -48,6 +49,7 @@ export const BASE: SimCar = {
   parking: CLEAR,
   locked: LOCKS.locked,
   windowsOpen: WINDOWS.closed,
+  bootOpen: false,
   batteryPercent: 72,
   electricRangeKm: 68,
   fuelPercent: 80,
@@ -118,6 +120,7 @@ function sendAll(now: number) {
     parking: read(s.parking),
     locked: read(s.locked),
     windowsOpen: read(s.windowsOpen),
+    bootOpen: read(s.bootOpen),
     night: read(s.night),
     brake: read(s.brake),
   };

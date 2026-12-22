@@ -201,6 +201,12 @@ export default function SimulatorPanel() {
               options={OPENINGS}
               onChange={(v) => change({ windowsOpen: v && WINDOWS[v] })}
             />
+            <Choice
+              label="Boot"
+              value={s.bootOpen === null ? null : s.bootOpen ? 'open' : 'closed'}
+              options={['open', 'closed']}
+              onChange={(v) => change({ bootOpen: v === null ? null : v === 'open' })}
+            />
             <Choice label="Signal" value={s.signal} options={SIGNALS} onChange={(signal) => change({ signal })} />
             <Choice
               label="Music"

@@ -57,7 +57,10 @@ class CarReader(context: Context, private val send: (String) -> Unit) {
         keep("night") { night }
         parked = values["gear"]?.let { it.get("value") == "P" && age(it) < 1000 } ?: false
         // Only shown while parked, so only asked for then.
-        if (parked) keep("windowsOpen", ::windowsOpen)
+        if (parked) {
+            keep("windowsOpen", ::windowsOpen)
+            keep("bootOpen", ::bootOpen)
+        }
 
         if (SystemClock.elapsedRealtime() >= nextSlow) {
             nextSlow = SystemClock.elapsedRealtime() + SLOW_MS
@@ -149,6 +152,13 @@ class CarReader(context: Context, private val send: (String) -> Unit) {
             }
             put(corner, open)
         }
+    }
+
+    /** Door 6 is the boot. Another project saw 0 for closed and 1 for open. Anything else is unknown. */
+    private fun bootOpen(): Boolean? = when (code(BODYWORK, "getDoorState", 6)) {
+        1 -> true
+        0 -> false
+        else -> null
     }
 
     /** BYD is thought to give kPa. Anything that can't be a tyre in kPa is unknown, not converted. */

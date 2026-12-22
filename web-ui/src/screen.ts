@@ -1,4 +1,4 @@
-import { CORNERS, type CarState, type Corner, type Near } from './car/state.ts';
+import { CORNERS, type CarState, type Corner, type Glass, type Near } from './car/state.ts';
 
 export type View = 'road' | 'above' | 'parked';
 export type Level = 'close' | 'veryClose';
@@ -13,10 +13,10 @@ export interface Screen {
   notice: string | null;
   /** The padlock beside the clock, on every screen. */
   lock: Lock;
-  /** Windows that are surely open, which light up. Only while parked. */
-  openWindows: readonly Corner[];
-  /** The same in words, because the left side is out of sight. null = all closed, or not parked. */
-  windows: string | null;
+  /** Windows and boot that are surely open, whose glass lights up. Only while parked. */
+  open: readonly Glass[];
+  /** The same in words, one line each, because the left side is out of sight. null = nothing to say. */
+  openText: string | null;
 }
 
 /** Below this the car is shown from above. It goes back to the road only above the second. */
@@ -50,25 +50,32 @@ function lockState(car: CarState): Lock {
   return doors.includes(null) ? 'unknown' : 'locked';
 }
 
-function windowState(car: CarState): Pick<Screen, 'openWindows' | 'windows'> {
+function openings(car: CarState): Pick<Screen, 'open' | 'openText'> {
+  const boot = car.bootOpen?.value;
   const states = car.windowsOpen?.value;
-  const openWindows = CORNERS.filter((corner) => states?.[corner] === true);
+  const windows = CORNERS.filter((corner) => states?.[corner] === true);
   const unsure = CORNERS.some((corner) => typeof states?.[corner] !== 'boolean');
-  const names = openWindows.map((corner) => CORNER_NAMES[corner]).join(', ');
-  let windows: string | null = null;
-  if (openWindows.length === CORNERS.length) windows = 'All windows open';
+  const lines: string[] = [];
+
+  if (boot) lines.push('Boot open');
+  const names = windows.map((corner) => CORNER_NAMES[corner]).join(', ');
+  if (windows.length === CORNERS.length) lines.push('All windows open');
   else if (names)
-    windows = `Open window${openWindows.length > 1 ? 's' : ''}: ${names}${unsure ? ' (others unknown)' : ''}`;
-  else if (unsure) windows = 'Window status unknown';
-  return { openWindows, windows };
+    lines.push(`Open window${windows.length > 1 ? 's' : ''}: ${names}${unsure ? ' (others unknown)' : ''}`);
+
+  const windowsUnknown = unsure && !names;
+  if (boot === undefined && windowsUnknown) lines.push('Boot and window status unknown');
+  else if (boot === undefined) lines.push('Boot status unknown');
+  else if (windowsUnknown) lines.push('Window status unknown');
+  return { open: boot ? [...windows, 'boot'] : windows, openText: lines.join('\n') || null };
 }
 
 /** The car data and the view showing now go in, and what to show comes out. */
 export function chooseScreen(car: CarState, current: View | null): Screen {
   const view = chooseView(car, current);
   const lock = lockState(car);
-  if (view === 'parked') return { view, warnings: {}, notice: null, lock, ...windowState(car) };
-  const notParked = { lock, openWindows: [], windows: null };
+  if (view === 'parked') return { view, warnings: {}, notice: null, lock, ...openings(car) };
+  const notParked = { lock, open: [], openText: null };
   if (view !== 'above') return { view, warnings: {}, notice: null, ...notParked };
 
   const corners: Partial<Record<Corner, Near>> = car.parking?.value ?? {};

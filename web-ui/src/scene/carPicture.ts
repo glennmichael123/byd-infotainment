@@ -19,7 +19,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { CORNERS, type Corner } from '../car/state.ts';
+import { GLASS, type Glass } from '../car/state.ts';
 import { DESIGN } from '../layout.ts';
 import { litWindows } from './litWindows.ts';
 import { createMaterials } from './materials.ts';
@@ -50,7 +50,7 @@ export class CarPicture {
   private readonly scene = new Scene();
   private readonly materials = createMaterials();
   private readonly lamps: { left: Mesh[]; right: Mesh[] } = { left: [], right: [] };
-  private readonly windows: Record<Corner, Mesh>;
+  private readonly windows: Record<Glass, Mesh>;
   private readonly key = new DirectionalLight(0xffffff);
   private readonly fill = new DirectionalLight(0xc6daee);
   private readonly corners: Vector3[] = [];
@@ -171,7 +171,7 @@ void main() {
     night: number,
     left: boolean,
     right: boolean,
-    openWindows: readonly Corner[],
+    open: readonly Glass[],
   ) {
     const { width, height, view } = frame;
     let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -203,7 +203,7 @@ void main() {
     this.key.intensity = mix(1.35, 0.9, night);
     this.fill.intensity = mix(0.45, 0.6, night);
     this.materials.tail.emissiveIntensity = mix(0.7, 1.1, night);
-    for (const corner of CORNERS) this.windows[corner].visible = openWindows.includes(corner);
+    for (const name of GLASS) this.windows[name].visible = open.includes(name);
     for (const lamp of this.lamps.left) lamp.material = left ? this.materials.lit : this.materials.tail;
     for (const lamp of this.lamps.right) lamp.material = right ? this.materials.lit : this.materials.tail;
 
@@ -246,7 +246,7 @@ void main() {
     this.environment.dispose();
     this.quad.geometry.dispose();
     this.quad.material.dispose();
-    for (const corner of CORNERS) this.windows[corner].geometry.dispose();
+    for (const name of GLASS) this.windows[name].geometry.dispose();
     const { byName, other, lit, window } = this.materials;
     for (const material of new Set([...Object.values(byName), other, lit, window])) material.dispose();
   }
