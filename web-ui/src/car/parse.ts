@@ -19,9 +19,7 @@ const text: Check<string> = (v) => (typeof v === 'string' ? v : undefined);
 const each =
   <K extends string, T>(keys: readonly K[], check: Check<T>, unknown: T): Check<Record<K, T>> =>
   (v) =>
-    isFields(v)
-      ? (Object.fromEntries(keys.map((key) => [key, check(v[key]) ?? unknown])) as Record<K, T>)
-      : undefined;
+    isFields(v) ? (Object.fromEntries(keys.map((key) => [key, check(v[key]) ?? unknown])) as Record<K, T>) : undefined;
 
 /** A value that is malformed, or stamped later than the message itself, is unknown. */
 function reading<T>(v: unknown, now: number, check: Check<T>): Reading<T> {
@@ -46,11 +44,7 @@ function carState(v: Fields, now: number): CarState {
     fuelRangeKm: reading(v.fuelRangeKm, now, km),
     tyresPsi: reading(v.tyresPsi, now, each<'fl' | 'fr' | 'rl' | 'rr', number | null>(TYRES, psi, null)),
     signal: reading(v.signal, now, oneOf('off', 'left', 'right', 'hazard')),
-    parking: reading(
-      v.parking,
-      now,
-      each(CORNERS, oneOf('clear', 'close', 'veryClose', 'unknown'), 'unknown'),
-    ),
+    parking: reading(v.parking, now, each(CORNERS, oneOf('clear', 'close', 'veryClose', 'unknown'), 'unknown')),
     night: reading(v.night, now, bool),
   };
 }

@@ -8,9 +8,12 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "lint": "eslint . && stylelint \"src/**/*.css\"",
-    "test": "vitest run",
-    "capture-mockup": "node scripts/capture-mockup.mjs"
+    "lint": "eslint . && stylelint \"src/**/*.css\" && prettier --check .",
+    "test": "vitest run src",
+    "capture-mockup": "node scripts/capture-mockup.mjs",
+    "test:screens": "playwright test",
+    "format": "prettier --write .",
+    "size": "node scripts/check-size.mjs"
   },
   "dependencies": {
     "@fontsource/hanken-grotesk": "^5.3.1",

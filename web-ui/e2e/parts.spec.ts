@@ -1,0 +1,148 @@
+import { expect, test, type Page } from '@playwright/test';
+import { open } from './open.ts';
+
+const SIZES = [
+  [1920, 1080],
+  [1920, 960],
+  [1920, 1200],
+  [1280, 640],
+  [2560, 1300],
+] as const;
+
+/** Every part's box, in real pixels. */
+const boxes = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('main > div:last-of-type > *')].map((e) => {
+      const { left, top, right, bottom } = e.getBoundingClientRect();
+      return { name: e.className + ' ' + e.textContent, left, top, right, bottom };
+    }),
+  );
+
+for (const [width, height] of SIZES) {
+  test(`nothing is cut off or overlaps at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const screen of ['driving-day', 'slow-parking', 'parked'] as const) {
+      await open(page, screen, {
+        parking: { frontLeft: 'veryClose', frontRight: 'veryClose', rearLeft: 'veryClose', rearRight: 'unknown' },
+        speedKmh: screen === 'driving-day' ? 110 : 3,
+      });
+      const all = await boxes(page);
+      expect(all.length).toBeGreaterThan(5);
+      for (const [i, a] of all.entries()) {
+        expect(a.left, a.name).toBeGreaterThanOrEqual(0);
+        expect(a.top, a.name).toBeGreaterThanOrEqual(0);
+        expect(a.right, a.name).toBeLessThanOrEqual(width);
+        expect(a.bottom, a.name).toBeLessThanOrEqual(height);
+        for (const b of all.slice(i + 1)) {
+          const apart = a.right <= b.left || b.right <= a.left || a.bottom <= b.top + 5 || b.bottom <= a.top + 5;
+          expect(apart, `${screen}: "${a.name}" and "${b.name}"`).toBe(true);
+        }
+      }
+    }
+  });
+}
+
+test('unknown values show a dash, and nothing is made up', async ({ page }) => {
+  await open(page, 'driving-day', {
+    gear: null,
+    speedKmh: null,
+    fuelPercent: null,
+    electricRangeKm: null,
+    tyresPsi: { fl: 36, fr: null, rl: 35, rr: null },
+    usage: { cpuPercent: null, memoryMb: 210 },
+  });
+  await expect(page.getByTestId('speed')).toHaveText('–');
+  await expect(page.getByRole('img', { name: 'Gear unknown' })).toBeVisible();
+  await expect(page.getByTestId('battery')).toHaveText('– km–%');
+  await expect(page.getByRole('region', { name: 'Tyre pressure' })).toHaveText(
+    'Tyrespsi36Front L–Front R35Rear L–Rear R',
+  );
+  await expect(page.getByTestId('usage')).toHaveText('CPU –% · Memory 210 MB');
+});
+
+test('the speed never moves sideways', async ({ page }) => {
+  await open(page, 'driving-day');
+  const lefts = new Set<string>();
+  for (const speedKmh of [20, 21, 41, 77, 88]) {
+    await page.evaluate((s) => window.simulator!.change({ speedKmh: s }, true), speedKmh);
+    await expect(page.getByTestId('speed')).toHaveText(String(speedKmh));
+    lefts.add(await page.getByText('km/h').evaluate((e) => e.getBoundingClientRect().left.toFixed(2)));
+  }
+  expect([...lefts]).toHaveLength(1);
+});
+
+test('music: long names, paused, nothing playing, and asking for access only when parked', async ({ page }) => {
+  await open(page, 'driving-day', {
+    music: {
+      access: true,
+      track: { title: 'A very long title '.repeat(9), artist: 'Someone '.repeat(20), playing: true },
+    },
+  });
+  const card = page.getByRole('region', { name: 'Now playing' });
+  expect((await card.boundingBox())!.width).toBe(600);
+  for (const name of ['Previous', 'Pause', 'Next']) {
+    const box = (await card.getByRole('button', { name }).boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(72);
+  }
+  await card.getByRole('button', { name: 'Pause' }).click();
+  await expect(card.getByRole('button', { name: 'Play' })).toBeVisible();
+
+  await page.evaluate(() => window.simulator!.change({ music: { access: true, track: null } }));
+  await expect(card).toHaveCount(0);
+
+  const allow = page.getByRole('button', { name: 'Allow music access' });
+  await page.evaluate(() => window.simulator!.change({ music: { access: false } }));
+  await expect(card).toHaveCount(0);
+  await expect(allow).toHaveCount(0);
+  await page.evaluate(() => window.simulator!.change({ gear: 'P', speedKmh: 0 }));
+  await expect(allow).toBeVisible();
+});
+
+test('holding the battery hides the CPU line, and it stays hidden', async ({ page }) => {
+  await open(page, 'driving-day');
+  const usage = page.getByTestId('usage');
+  await page.getByTestId('battery').click();
+  await expect(usage).toBeVisible();
+  await page.getByTestId('battery').click({ delay: 800 });
+  await expect(usage).toHaveCount(0);
+  await open(page, 'driving-day');
+  await expect(usage).toHaveCount(0);
+  await page.getByTestId('battery').click({ delay: 800 });
+  await expect(usage).toBeVisible();
+});
+
+test('the clock changes on the minute', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 22, 14, 10, 55) });
+  await page.goto('/');
+  await expect(page.getByTestId('clock')).toHaveText(/2:10 PM|14:10/);
+  await page.clock.runFor(4000);
+  await expect(page.getByTestId('clock')).toHaveText(/:10/);
+  await page.clock.runFor(2000);
+  await expect(page.getByTestId('clock')).toHaveText(/:11/);
+});
+
+test('parking messages, day and night', async ({ page }) => {
+  await open(page, 'slow-parking', { night: true });
+  await expect(page.getByRole('status')).toHaveText(['Close, front left', 'Very close, front right']);
+  const parking = { frontLeft: 'clear', frontRight: 'clear', rearLeft: 'close', rearRight: 'veryClose' } as const;
+  await page.evaluate((p) => window.simulator!.change({ parking: p, night: false }), parking);
+  await expect(page.getByRole('status')).toHaveText(['Close, rear left', 'Very close, rear right']);
+  await page.evaluate((p) => window.simulator!.change({ parking: { ...p, rearLeft: 'unknown' } }), parking);
+  await expect(page.getByRole('status')).toHaveText(['Very close, rear right', 'Some parking sensors unavailable']);
+  await page.evaluate(() => window.simulator!.change({ parking: null }));
+  await expect(page.getByRole('status')).toHaveText(['Parking sensor data unavailable']);
+});
+
+test('without WebGL 2 there is a plain message and everything else still shows', async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type === 'webgl2' ? null : (real as (...a: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof real;
+  });
+  await open(page, 'slow-parking');
+  await expect(page.getByText("The 3D car can't be shown on this screen.")).toBeVisible();
+  await expect(page.getByTestId('speed')).toHaveText('3');
+  await expect(page.getByTestId('battery')).toHaveText('678 km76%');
+  await expect(page.getByRole('status')).toHaveCount(2);
+});

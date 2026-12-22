@@ -47,8 +47,7 @@ export const UNKNOWN_CAR: CarState = {
 
 /** Music, CPU and memory, and the clock setting come as separate small messages. */
 export type Music =
-  | { access: false }
-  | { access: true; track: { title: string; artist: string; playing: boolean } | null };
+  { access: false } | { access: true; track: { title: string; artist: string; playing: boolean } | null };
 export interface Usage {
   cpuPercent: number | null;
   memoryMb: number | null;

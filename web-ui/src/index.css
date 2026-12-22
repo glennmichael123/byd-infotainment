@@ -15,10 +15,18 @@ body {
   background: var(--background);
   color: var(--text);
   /* Android falls back to Roboto, which is close in width. */
-  font: 400 24px/1.4 'Hanken Grotesk', Roboto, 'Segoe UI', sans-serif;
+  font:
+    400 24px/1.4 'Hanken Grotesk',
+    Roboto,
+    'Segoe UI',
+    sans-serif;
   /* Every digit is equally wide, so the speed doesn't wobble as it changes. */
   font-variant-numeric: tabular-nums;
-  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
 }
 
 *,

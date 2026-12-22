@@ -15,7 +15,13 @@ export default {
       },
     ],
     // Three more from issue 7 that the check above doesn't know about yet.
-    'property-disallowed-list': [['aspect-ratio'], { message: 'aspect-ratio needs Chrome 88. Use padding or a fixed size.' }],
-    'function-disallowed-list': [['color-mix', 'light-dark'], { message: 'Needs Chrome 111 or newer. Use a design token colour.' }],
+    'property-disallowed-list': [
+      ['aspect-ratio'],
+      { message: 'aspect-ratio needs Chrome 88. Use padding or a fixed size.' },
+    ],
+    'function-disallowed-list': [
+      ['color-mix', 'light-dark'],
+      { message: 'Needs Chrome 111 or newer. Use a design token colour.' },
+    ],
   },
 };

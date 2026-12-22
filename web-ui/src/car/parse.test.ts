@@ -69,10 +69,16 @@ describe('car messages', () => {
 });
 
 describe('other messages', () => {
-  it.each(['', '{', 'null', '[]', '5', '{"type":"other"}', '{"type":"car","now":"x","state":{}}', '{"type":"car","now":1}'])(
-    'ignores %s',
-    (json) => expect(parseMessage(json)).toBeNull(),
-  );
+  it.each([
+    '',
+    '{',
+    'null',
+    '[]',
+    '5',
+    '{"type":"other"}',
+    '{"type":"car","now":"x","state":{}}',
+    '{"type":"car","now":1}',
+  ])('ignores %s', (json) => expect(parseMessage(json)).toBeNull());
 
   it('reads music in every state', () => {
     const music = (m: unknown) => parseMessage(JSON.stringify({ type: 'music', music: m }));

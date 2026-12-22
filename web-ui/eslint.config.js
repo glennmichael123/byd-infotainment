@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
+import prettier from 'eslint-config-prettier';
 import compat from 'eslint-plugin-compat';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
@@ -20,4 +21,5 @@ export default tseslint.config(
     ignores: ['src/**/*.test.{ts,tsx}'],
     ...compat.configs['flat/recommended'],
   },
+  prettier,
 );
