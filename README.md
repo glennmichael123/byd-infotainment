@@ -29,7 +29,7 @@ Then open the address it prints.
 | `npm run build` and `npm run size` | Make the files for the car and check that they stay small |
 | `npm run lighten-car` | Makes the light 3D car again from the original |
 
-The same checks run on GitHub on every push. One of them compares every screen with an approved picture. After changing the look on purpose, run the "Approved pictures" workflow on GitHub and save its result in `web-ui/e2e/approved`.
+Only lint runs on GitHub. The tests are there to run by hand when they help.
 
 ## The simulator
 

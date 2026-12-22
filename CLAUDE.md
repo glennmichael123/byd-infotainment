@@ -14,7 +14,7 @@ Don't start the Android app until issue 2 is answered in the car. It decides whe
 
 ## Commands
 
-Run these in `web-ui`: `npm run dev`, `npm test`, `npm run test:screens`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run size`. Run all the checks before every commit. After changing the look, make new approved pictures as the README says.
+Run these in `web-ui`: `npm run dev`, `npm test`, `npm run test:screens`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run size`. Run lint before every commit. The owner doesn't want other automatic checks. Run a test only when it helps with the change at hand, and look at the page after changing the look.
 
 ## Rules
 

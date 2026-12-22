@@ -13,7 +13,7 @@ defaults:
     working-directory: web-ui
 
 jobs:
-  checks:
+  lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,29 +24,4 @@ jobs:
           cache: npm
           cache-dependency-path: web-ui/package-lock.json
       - run: npm ci
-      - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
-      - run: npm run build
-      - run: npm run size
-
-  screens:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: web-ui/.nvmrc
-          cache: npm
-          cache-dependency-path: web-ui/package-lock.json
-      - run: npm ci
-      # Uses the Google Chrome that comes with the runner.
-      - run: npm run test:screens
-      - if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screens
-          path: |
-            web-ui/playwright-report
-            web-ui/test-results

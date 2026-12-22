@@ -3,4 +3,3 @@ public
 package-lock.json
 test-results
 playwright-report
-e2e/approved
