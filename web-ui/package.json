@@ -13,7 +13,8 @@
     "capture-mockup": "node scripts/capture-mockup.mjs",
     "test:screens": "playwright test",
     "format": "prettier --write .",
-    "size": "node scripts/check-size.mjs"
+    "size": "node scripts/check-size.mjs",
+    "lighten-car": "node scripts/lighten-car.mjs"
   },
   "dependencies": {
     "@fontsource/hanken-grotesk": "^5.3.1",

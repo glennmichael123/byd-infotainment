@@ -4,7 +4,7 @@ import { extname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 /** In KB. Code is counted compressed, because that is close to what the browser has to read. */
-const LIMITS = { '.js': 350, '.glb': 2600, everything: 4000 };
+const LIMITS = { '.js': 350, '.glb': 1100, everything: 2600 };
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const used = { '.js': 0, '.glb': 0, everything: 0 };

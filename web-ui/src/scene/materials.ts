@@ -1,4 +1,4 @@
-import { DoubleSide, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, type Material } from 'three';
+import { MeshBasicMaterial, MeshStandardMaterial, type Material } from 'three';
 
 /**
  * The one colour to change for another paint. White is a placeholder until the owner
@@ -27,31 +27,14 @@ function finish<M extends Material>(material: M): M {
 
 type Extra = ConstructorParameters<typeof MeshStandardMaterial>[0];
 const surface = (color: string | number, roughness: number, metalness = 0, extra: Extra = {}) =>
-  finish(new MeshStandardMaterial({ color, roughness, metalness, side: DoubleSide, ...extra }));
-const light = (color: number) => finish(new MeshBasicMaterial({ color, side: DoubleSide, toneMapped: false }));
+  finish(new MeshStandardMaterial({ color, roughness, metalness, ...extra }));
+const light = (color: number) => finish(new MeshBasicMaterial({ color, toneMapped: false }));
 
-/** Materials by the names in the model file. */
+/**
+ * Materials by the names in car.glb, which scripts/lighten-car.mjs gives them. Every
+ * triangle there faces the camera, so only one side is drawn.
+ */
 export function createMaterials() {
-  const paint = finish(
-    new MeshPhysicalMaterial({
-      color: PAINT,
-      roughness: 0.36,
-      metalness: 0.05,
-      clearcoat: 1,
-      clearcoatRoughness: 0.08,
-      side: DoubleSide,
-    }),
-  );
-  const glass = finish(
-    new MeshPhysicalMaterial({
-      color: 0x06090b,
-      roughness: 0.16,
-      envMapIntensity: 0.75,
-      clearcoat: 0.5,
-      clearcoatRoughness: 0.15,
-      side: DoubleSide,
-    }),
-  );
   const tail = surface(0x8a0f0d, 0.3, 0, {
     transparent: true,
     opacity: 0.5,
@@ -59,39 +42,22 @@ export function createMaterials() {
     emissiveIntensity: 0.7,
     envMapIntensity: 0.35,
   });
-  const chrome = surface(0xcfd4d8, 0.28, 0.9);
-  const grey = surface(0x8a9094, 0.4, 0.6);
-  const headlight = surface(0xdfe6ea, 0.3);
   const byName: Record<string, Material> = {
-    CarPaint: paint,
-    glas: glass,
-    glass_surr: glass,
-    glass_Alph: glass,
+    paint: surface(PAINT, 0.32, 0.05, { envMapIntensity: 0.94 }),
+    glass: surface(0x0a0d0f, 0.15, 0, { envMapIntensity: 1.5 }),
     // Matte, because a shiny roof washes out to white from these cameras.
-    roof_glass: surface(0x12171b, 0.75, 0, { envMapIntensity: 0.12 }),
-    red_glass: tail,
-    orange_glass: tail,
-    TL_Map: tail,
+    roof: surface(0x12171b, 0.75, 0, { envMapIntensity: 0.12 }),
+    tail,
     lampL: tail,
     lampR: tail,
-    Tail_Light_Emis: light(0xff2418),
-    TL_Alpha: surface(0x8a0f0d, 0.4, 0, { transparent: true, opacity: 0.12, depthWrite: false }),
-    Chrome_Map_B: chrome,
-    Chrome_Rim: chrome,
-    chrome_Light: chrome,
-    Badge: chrome,
-    Metal_Map_TL: grey,
-    Metal_Map_B: grey,
-    caliper1: surface(0x5c6266, 0.5, 0.7),
-    tire: surface(0x0c0d0e, 0.92),
-    Black_Plastic_Map_B: surface(0x0d0f10, 0.75),
-    Under: surface(0x101214, 0.85),
-    joints: surface(0x14181b, 0.8),
-    mirrors: surface(0x9fb0bb, 0.15, 0.6),
-    Map_C: surface(0x15181b, 0.7),
-    HL_Map: headlight,
-    Metal_Map_HL: headlight,
-    Light_Glass: surface(0x000000, 0.1, 0, { transparent: true, opacity: 0.35 }),
+    tailLit: light(0xff2418),
+    tailCover: surface(0x8a0f0d, 0.4, 0, { transparent: true, opacity: 0.12, depthWrite: false }),
+    chrome: surface(0xcfd4d8, 0.28, 0.9),
+    grey: surface(0x8a9094, 0.4, 0.6),
+    mirror: surface(0x9fb0bb, 0.15, 0.6),
+    headlight: surface(0xdfe6ea, 0.3),
+    headlightCover: surface(0x000000, 0.1, 0, { transparent: true, opacity: 0.35 }),
+    black: surface(0x0d0f10, 0.72),
   };
-  return { byName, other: surface(0x0a0b0c, 0.55), tail, lit: light(0xffa11a) };
+  return { byName, other: surface(0x0d0f10, 0.72), tail, lit: light(0xffa11a) };
 }
