@@ -12,7 +12,8 @@ body,
 }
 
 body {
-  background: #eceff2;
+  background: var(--background);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 

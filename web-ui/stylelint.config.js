@@ -2,6 +2,8 @@
 export default {
   plugins: ['stylelint-no-unsupported-browser-features'],
   rules: {
+    // Colours live in src/theme.ts only.
+    'color-no-hex': true,
     'plugin/no-unsupported-browser-features': [
       true,
       {
