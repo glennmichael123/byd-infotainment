@@ -22,9 +22,18 @@ const WRAP_M = DASH_REPEAT_M * 100;
 const WHEELBASE_M = 2.765;
 /** Turns of the steering wheel for one of the front wheels. A usual figure, not known for this car. */
 const STEERING_RATIO = 16;
-/** How sharply the car turns: 1 divided by the radius in metres. Left is above 0, like x in the 3D. */
-export const curveOf = (steeringDeg: number) =>
-  -Math.tan(((steeringDeg / STEERING_RATIO) * Math.PI) / 180) / WHEELBASE_M;
+/** The road never bends tighter than a wide curve, about 70 m in radius. */
+const SHARPEST = 0.014;
+/** Small corrections, in degrees of the steering wheel, leave the road straight. */
+const STEADY_DEG = 2;
+/** How quickly the road eases into a bend. It gets there in about two seconds. */
+const EASE = 2.6;
+/** How sharply the road bends: 1 divided by the radius in metres. Left is above 0, like x in the 3D. */
+export const curveOf = (steeringDeg: number) => {
+  const turned = Math.sign(steeringDeg) * Math.max(0, Math.abs(steeringDeg) - STEADY_DEG);
+  const curve = -Math.tan(((turned / STEERING_RATIO) * Math.PI) / 180) / WHEELBASE_M;
+  return SHARPEST * Math.tanh(curve / SHARPEST);
+};
 
 const SWING_S = 1.5;
 const NIGHT_S = 1;
@@ -50,7 +59,7 @@ export class Motion {
   roadOffset = 0;
   /** 0 = the plain ground, 1 = the road. */
   road = 1;
-  /** Where the blue path bends to. See curveOf. */
+  /** How the road and the blue path bend. See curveOf. */
   curve = 0;
   /** 0 = no path, because the steering is unknown. */
   path = 0;
@@ -70,6 +79,8 @@ export class Motion {
   blinkOn = false;
 
   private started = false;
+  /** How fast the curve is changing. */
+  private bending = 0;
   private from: Pose = VIEWS.road;
   private view: View = 'road';
   private swing = 1;
@@ -84,6 +95,20 @@ export class Motion {
   /** The next step goes straight to its target, as at the start. */
   snap() {
     this.started = false;
+  }
+
+  /** Starts and stops gently, like a real bend coming up, and never swings past it. */
+  private bend(goal: number, dt: number) {
+    const away = this.curve - goal;
+    const push = this.bending + EASE * away;
+    if (dt === Infinity || (Math.abs(away) < 0.00002 && Math.abs(this.bending) < 0.00002)) {
+      this.curve = goal;
+      this.bending = 0;
+      return;
+    }
+    const left = Math.exp(-EASE * dt);
+    this.curve = goal + (away + push * dt) * left;
+    this.bending = (this.bending - EASE * push * dt) * left;
   }
 
   /** `calm` = the system asks for less motion: changes happen at once and the road is still. */
@@ -112,9 +137,8 @@ export class Motion {
     this.road = snap ? road : settle(this.road, road, follow(dt, road ? 2.4 : 5), 0.004);
 
     const known = target.steeringDeg !== null;
-    // An unknown angle fades out where it was.
-    const curve = known ? curveOf(target.steeringDeg!) : this.curve;
-    this.curve = snap || this.path === 0 ? curve : settle(this.curve, curve, follow(dt, 9), 0.0001);
+    const curve = known ? curveOf(target.steeringDeg!) : 0;
+    this.bend(curve, snap ? Infinity : dt);
     this.path = snap ? Number(known) : settle(this.path, Number(known), follow(dt, 6), 0.01);
 
     const night = target.night ? 1 : 0;

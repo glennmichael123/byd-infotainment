@@ -19,9 +19,9 @@ describe('fit', () => {
 });
 
 describe('camera views', () => {
-  it('stand where the design says', () => {
+  it('stand where they were chosen to', () => {
     const near = (a: readonly number[], b: number[]) => a.forEach((n, i) => expect(n).toBeCloseTo(b[i]!));
-    near(cameraPosition(VIEWS.road), [0, 6.4, -13.2]);
+    near(cameraPosition(VIEWS.road), [0, 32, -66]);
     near(cameraPosition(VIEWS.above), [0, 13.6, -7.4]);
     near(cameraPosition(VIEWS.parked), [-6.2, 3.6, -8.2]);
   });

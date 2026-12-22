@@ -8,7 +8,7 @@ A simple 3D cockpit app for a BYD Sealion 6 DM-i. The five screens in `web-ui` a
 2. Work through the issues in that order. Before starting one, check that everything under its "Needs first" line is done.
 3. On the Mac, stay with issues labelled `works on Mac`. The Android app can be looked at there in the `byd-cockpit` emulator, but without car data. Issues labelled `needs the car` can only be finished in the car.
 4. Read [docs/research.md](docs/research.md) before touching car data, cameras or blind spots. It says what is known and what is only a guess.
-5. The mockup in [design/mockup](design/mockup) is the approved look. Match it, except for the owner's later choices: the paint is Harbour Grey, not white; the battery sits beside P R N D, with the clock alone at the top right; and the gear strip has the letter R at the top and D at the bottom instead of arrows. The README says how to run it.
+5. The mockup in [design/mockup](design/mockup) is the approved look. Match it, except for the owner's later choices: the paint is Harbour Grey, not white; the battery sits beside P R N D, with the clock alone at the top right; the driving view is five times further away; and the gear strip has the letter R at the top and D at the bottom instead of arrows. The README says how to run it.
 
 The owner chose to start the Android app before issue 2 was answered (22 December 2026). Issue 2 still decides whether the app can be installed in the car.
 
@@ -28,7 +28,7 @@ Run these in `web-ui`: `npm run dev`, `npm test`, `npm run test:screens`, `npm r
 - No CPU or memory readout on the screens. It was removed on purpose.
 - The gear strip shows while the brake is pressed at 2 km/h or lower, and follows the real shifter: up for R, down for D. For show only, never a control.
 - A padlock left of the clock shows locked or unlocked on every screen, and snaps shut when the doors lock. On the Parked screen an open window lights up light red, and the rear glass does for an open boot, with words under "Parked" saying which. For show only: never lock, unlock, open or close anything.
-- The blue path bends with the steering wheel. If the angle is unknown there is no path, never a straight one. It shows where the car is turning, not where the road goes.
+- The road and the blue path ease slowly into wide curves with the steering wheel, never quickly or sharply. If the angle is unknown the road is straight and there is no path. It is for show: it follows the steering, not the real road.
 - This is not a safety system. Testing never distracts the driver.
 - The repo is public. Never commit keys, the VIN, plate numbers, locations or other personal details.
 

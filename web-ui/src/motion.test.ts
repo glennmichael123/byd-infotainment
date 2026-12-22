@@ -69,7 +69,9 @@ describe('camera', () => {
     const check = () => {
       const p = cameraPosition(m.pose);
       expect(Math.hypot(...p)).toBeGreaterThan(8);
-      expect(Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2])).toBeLessThan(1);
+      // Compared to how far away it is, because that is what the eye sees.
+      const step = Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]);
+      expect(step / Math.hypot(...last)).toBeLessThan(0.17);
       last = p;
     };
     run(m, 0.7, STOPPED, 1 / 30, check);

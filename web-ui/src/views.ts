@@ -26,21 +26,33 @@ function pose(position: Vec3, lookAt: Vec3, fov: number, shift: number): Pose {
 }
 
 export const VIEWS: Record<View, Pose> = {
-  road: pose([0, 6.4, -13.2], [0, 0.2, 3.4], 25.2, 34),
+  // The owner's choice: five times as far away as in the mockup, so wide curves show.
+  road: pose([0, 32, -66], [0, 1, 17], 25.2, 34),
   above: pose([0, 13.6, -7.4], [0, 0, 0.15], 25, 30),
   parked: pose([-6.2, 3.6, -8.2], [0, 0.55, 0], 27, 50),
 };
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
-export const mixPose = (a: Pose, b: Pose, k: number): Pose => ({
-  distance: mix(a.distance, b.distance, k),
-  around: mix(a.around, b.around, k),
-  up: mix(a.up, b.up, k),
-  lookAt: [mix(a.lookAt[0], b.lookAt[0], k), mix(a.lookAt[1], b.lookAt[1], k), mix(a.lookAt[2], b.lookAt[2], k)],
-  fov: mix(a.fov, b.fov, k),
-  shift: mix(a.shift, b.shift, k),
-});
+export function mixPose(a: Pose, b: Pose, k: number): Pose {
+  // By an equal share each moment, or a long way out would seem to rush off at the start.
+  const distance = a.distance * (b.distance / a.distance) ** k;
+  // What it looks at keeps pace with the distance, so the car doesn't dip on the way.
+  const far = b.distance - a.distance;
+  const aim = Math.abs(far) < 0.01 ? k : (distance - a.distance) / far;
+  return {
+    distance,
+    around: mix(a.around, b.around, k),
+    up: mix(a.up, b.up, k),
+    lookAt: [
+      mix(a.lookAt[0], b.lookAt[0], aim),
+      mix(a.lookAt[1], b.lookAt[1], aim),
+      mix(a.lookAt[2], b.lookAt[2], aim),
+    ],
+    fov: mix(a.fov, b.fov, k),
+    shift: mix(a.shift, b.shift, k),
+  };
+}
 
 export function cameraPosition({ distance, around, up, lookAt }: Pose): Vec3 {
   return [
