@@ -74,7 +74,7 @@ The Android app reads the car through BYD's own SDK and sends messages. The SDK 
 
 To stay light, the 3D car is drawn once and kept as a picture. It is drawn again only when something about it changes, such as a lamp or the steering, at most 30 times a second. Nothing is drawn when nothing moves, not even while driving steadily.
 
-The road is decoration. It doesn't show the real lanes.
+The lane lines are decoration. They don't show the real lanes.
 
 ## Rules
 

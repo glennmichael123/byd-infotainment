@@ -21,17 +21,25 @@ vec2 fromCar(vec2 p, float heading) {
   return vec2(q.x * cos(heading) - q.y * sin(heading), q.x * sin(heading) + q.y * cos(heading) + (${PIVOT.toFixed(2)}));
 }`;
 
-/** A plain strip with soft edges. It has no lines, because the car doesn't tell us where the real ones are. */
+/** Solid lane lines on the plain background. For show: the car doesn't tell us where the real ones are. */
 const ROAD = `
 uniform float opacity, heading;
+// 1 inside a line. Its edge is never sharper than a pixel, so far lines don't shimmer.
+float line(float middle) {
+  float e = max(.015, fwidth(p.x) * .75);
+  return down(.07 - e, .07 + e, abs(abs(p.x) - middle));
+}
 void main() {
-  vec3 surface = mix(vec3(.718, .749, .776), vec3(.125, .153, .176), night);
+  // The car's own lane, and fainter ones for the lanes beside it.
+  float lines = max(line(1.85), line(5.5) * .5);
+  vec3 c = mix(vec3(.56, .6, .64), vec3(.56, .61, .65), night);
   // The faint pool of headlight.
   vec2 q = fromCar(p, heading);
   float width = 1.3 + max(0., q.y - 2.) * .17;
-  float pool = exp(-pow(q.x / width, 2.)) * smoothstep(2., 6., q.y) * down(8., 34., q.y) * night;
-  vec3 c = surface + pool * vec3(.13, .135, .12);
-  gl_FragColor = vec4(c, down(5.7, 7.1, abs(p.x)) * down(18., 84., p.y) * opacity);
+  float pool = exp(-pow(q.x / width, 2.)) * smoothstep(2., 6., q.y) * down(8., 34., q.y) * night * .14;
+  float a = lines + pool * (1. - lines);
+  c = mix(vec3(.93, .96, .86), c, lines / max(a, .001));
+  gl_FragColor = vec4(c, a * down(5.7, 7.1, abs(p.x)) * down(18., 84., p.y) * opacity);
 }`;
 
 const PLAIN = `
