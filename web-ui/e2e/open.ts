@@ -18,7 +18,7 @@ export async function open(page: Page, screen: PresetName, car?: Partial<SimCar>
     new Date(2026, 11, 22, screen === 'driving-night' ? 18 : 14, screen === 'driving-night' ? 42 : 10),
   );
   await page.goto(`/?screen=${screen}`);
-  await page.getByTestId('simulator').waitFor();
+  await page.waitForFunction(() => window.simulator);
   await page.addStyleTag({ content: '[data-testid=simulator] { display: none }' });
   await page.getByTestId('loading').waitFor({ state: 'detached' });
   if (car) await page.evaluate((part) => window.simulator!.change(part, true), car);
