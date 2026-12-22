@@ -12,12 +12,6 @@ const PLACE: Record<Gear, string | undefined> = {
   N: styles.middle,
 };
 
-const Arrow = () => (
-  <svg width="28" height="38" viewBox="0 0 28 38" fill="none" stroke="currentColor" strokeWidth="4">
-    <path d="M14 36V5M4 15 14 4l10 11" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
 /** The car from above, with its front at the top. */
 const CarOutline = () => (
   <svg width="48" height="88" viewBox="0 0 48 88" fill="none" stroke="currentColor" strokeWidth="2.4">
@@ -38,18 +32,16 @@ export function GearStrip() {
   const on = (active: boolean, name: string | undefined) => (active ? `${name} ${styles.active}` : name);
   return (
     <div className={on(shown, styles.strip)} aria-hidden="true" data-testid="strip">
-      <div className={on(gear === 'R', styles.up)}>
-        <Arrow />
-      </div>
+      <div className={on(gear === 'R', `${styles.letter} ${styles.reverse}`)}>R</div>
       {gear && (
         <div className={`${styles.car} ${PLACE[gear]}`} data-testid="strip-car">
           <CarOutline />
         </div>
       )}
-      <div className={on(gear === 'P' || gear === 'N', styles.letter)}>{gear === 'N' ? 'N' : 'P'}</div>
-      <div className={on(gear === 'D', styles.down)}>
-        <Arrow />
+      <div className={on(gear === 'P' || gear === 'N', `${styles.letter} ${styles.rest}`)}>
+        {gear === 'N' ? 'N' : 'P'}
       </div>
+      <div className={on(gear === 'D', `${styles.letter} ${styles.drive}`)}>D</div>
     </div>
   );
 }

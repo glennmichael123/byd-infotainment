@@ -36,8 +36,6 @@
   opacity: 0.38;
 }
 
-.up,
-.down,
 .letter,
 .car {
   position: absolute;
@@ -47,38 +45,30 @@
   justify-content: center;
 }
 
-.up,
-.down,
 .letter {
+  font-size: 28px;
+  line-height: 1;
   color: var(--muted);
   opacity: 0.55;
   transition: opacity 0.3s;
 }
 
-.up {
-  top: 18px;
+.reverse {
+  top: 24px;
 }
 
-.down {
-  bottom: 18px;
-  transform: rotate(180deg);
-}
-
-.letter {
+.rest {
   top: 296px;
-  font-size: 28px;
-  line-height: 1;
 }
 
-.up.active,
-.down.active,
+.drive {
+  bottom: 24px;
+}
+
 .letter.active {
   color: var(--text);
-  opacity: 1;
-}
-
-.letter.active {
   font-weight: 500;
+  opacity: 1;
 }
 
 .car {
@@ -101,8 +91,6 @@
 @media (prefers-reduced-motion: reduce) {
   .strip,
   .car,
-  .up,
-  .down,
   .letter {
     transition: none;
   }
