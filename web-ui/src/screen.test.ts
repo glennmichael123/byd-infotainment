@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import { UNKNOWN_CAR, type CarState, type Corner, type Gear, type Near } from './car/state.ts';
+import { chooseScreen, warningText, type View } from './screen.ts';
+
+const read = <T>(value: T) => ({ value, at: 0 });
+const car = (gear: Gear | null, speed: number | null, more: Partial<CarState> = {}): CarState => ({
+  ...UNKNOWN_CAR,
+  gear: gear && read(gear),
+  speedKmh: speed === null ? null : read(speed),
+  ...more,
+});
+const parking = (corners: Partial<Record<Corner, Near>>) => ({
+  parking: read<Record<Corner, Near>>({
+    frontLeft: 'clear',
+    frontRight: 'clear',
+    rearLeft: 'clear',
+    rearRight: 'clear',
+    ...corners,
+  }),
+});
+
+describe('which view', () => {
+  it.each<[string, Gear | null, number | null, View | null, View]>([
+    ['P is parked', 'P', 0, null, 'parked'],
+    ['P with speed unknown', 'P', null, 'road', 'parked'],
+    ['stopped in D', 'D', 0, null, 'above'],
+    ['just below 7', 'D', 6.9, 'road', 'above'],
+    ['just below 7 in N', 'N', 6.9, 'road', 'above'],
+    ['7 exactly from the road', 'D', 7, 'road', 'road'],
+    ['7 exactly from above', 'D', 7, 'above', 'above'],
+    ['11 exactly from above', 'D', 11, 'above', 'above'],
+    ['just past 11', 'D', 11.1, 'above', 'road'],
+    ['between, first start', 'D', 9, null, 'road'],
+    ['between, from parked', 'D', 9, 'parked', 'road'],
+    ['driving', 'D', 42, null, 'road'],
+    ['reverse', 'R', 3, 'road', 'above'],
+    ['reverse, speed unknown', 'R', null, 'road', 'above'],
+    ['speed unknown', 'D', null, 'above', 'road'],
+    ['gear unknown', null, 3, 'above', 'road'],
+    ['all unknown', null, null, null, 'road'],
+  ])('%s', (_, gear, speed, current, view) => {
+    expect(chooseScreen(car(gear, speed), current).view).toBe(view);
+  });
+
+  it.each<[Gear, View]>([
+    ['P', 'parked'],
+    ['R', 'above'],
+    ['N', 'road'],
+    ['D', 'road'],
+  ])('a GPS speed never chooses the view, gear %s', (gear, view) => {
+    expect(chooseScreen(car(gear, 3, { speedFromGps: true }), 'above').view).toBe(view);
+  });
+});
+
+describe('parking messages', () => {
+  const show = (more: Partial<CarState>) => {
+    const { warnings, notice } = chooseScreen(car('D', 3, more), null);
+    return { warnings, notice };
+  };
+
+  it('a corner is close, or very close', () => {
+    expect(show(parking({ frontLeft: 'close', rearRight: 'veryClose' }))).toEqual({
+      warnings: { frontLeft: 'close', rearRight: 'veryClose' },
+      notice: null,
+    });
+    expect(warningText('frontLeft', 'close')).toBe('Close, front left');
+    expect(warningText('rearRight', 'veryClose')).toBe('Very close, rear right');
+  });
+
+  it('some corners unknown: shows the known ones and says so', () => {
+    expect(show(parking({ frontLeft: 'close', rearLeft: 'unknown' }))).toEqual({
+      warnings: { frontLeft: 'close' },
+      notice: 'Some parking sensors unavailable',
+    });
+  });
+
+  it('no data, or every corner unknown: never looks clear', () => {
+    const none = { warnings: {}, notice: 'Parking sensor data unavailable' };
+    expect(show({})).toEqual(none);
+    expect(
+      show(parking({ frontLeft: 'unknown', frontRight: 'unknown', rearLeft: 'unknown', rearRight: 'unknown' })),
+    ).toEqual(none);
+  });
+
+  it('all clear: nothing', () => {
+    expect(show(parking({}))).toEqual({ warnings: {}, notice: null });
+  });
+
+  it('nothing on the road or when parked', () => {
+    for (const c of [car('D', 42, parking({ frontLeft: 'close' })), car('P', 0), car('D', 42)])
+      expect(chooseScreen(c, null)).toMatchObject({ warnings: {}, notice: null });
+  });
+});
