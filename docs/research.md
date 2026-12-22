@@ -1,6 +1,6 @@
 # Research notes: where we left off
 
-Last updated 22 December 2026. The car is a BYD Sealion 6 DM-i (sold in Europe as the Seal U DM-i), Philippine version, car software 2.2.0. The screen's own software version starts with 13.
+Last updated 22 December 2026. The car is a BYD Sealion 6 DM-i (sold in Europe as the Seal U DM-i), Philippine version from before 2027, when only one variant was sold there. Car software 2.2.0. The screen's own software version starts with 13.
 
 **Nothing here has been tested in the car yet.** It comes from BYD's manuals, press reports and the code and notes of other BYD apps.
 
@@ -8,19 +8,18 @@ Last updated 22 December 2026. The car is a BYD Sealion 6 DM-i (sold in Europe a
 
 - The design is done: seven screens, in [`design/mockup`](../design/mockup). No app code exists yet.
 - The biggest unknown is whether the car lets us install our own app at all.
-- Blind spot detection is unproven, and we haven't chosen how to do it. Research on it is paused.
+- The owner's car has no blind spot system of its own, so option A is out. The red shadow can only come from the 360 cameras (B or C), or not at all.
 - How light the app must be (issue 78) is researched on the Mac. See [How light the app can be](#how-light-the-app-can-be). The numbers for the car are still estimates.
 
 ## Check these in the car next
 
 1. The full screen software version, starting with 13. Look under Settings > System > Version.
-2. The trim: a 15.6 inch screen means Premium, 12.8 inch means Dynamic.
-3. Whether a small lamp in the door mirror lights up when a vehicle is beside you. If it does, the car has its own blind spot system.
-4. Whether the debug menu offers a wireless debugging switch or asks for a BYD QR code.
-5. Whether BYD's USB installer accepts an app.
-6. Whether a car software update newer than 2.2.0 is waiting. Europe's Seal U DM-i got 2.3.1 in November 2026. Do checks 1, 4 and 5 before accepting it (see below).
+2. The screen's size in inches and its resolution, for the layout (issue 3).
+3. Whether the debug menu offers a wireless debugging switch or asks for a BYD QR code.
+4. Whether BYD's USB installer accepts an app.
+5. Whether a car software update newer than 2.2.0 is waiting. Europe's Seal U DM-i got 2.3.1 in November 2026. Do checks 1, 3 and 4 before accepting it (see below).
 
-Do these while parked, except the mirror lamp, which a passenger can watch for on a normal drive.
+Do these while parked.
 
 ## What we know
 
@@ -37,30 +36,69 @@ Do these while parked, except the mirror lamp, which a passenger can watch for o
 | CPU and memory | An Android app can measure its own use, but not the whole system's | Sure |
 | Car's home buttons | BYD's bottom buttons stay on screen, so the app fills only the area above them | Seen by the owner |
 
-## Blind spots: two possible ways
+## Blind spots
 
-### A. Read the car's own warning
+### A. Read the car's own warning: ruled out
+
+The owner confirmed on 22 December 2026 that this car has no blind spot detection. There is nothing to read, so issue 66 no longer applies. The notes below are kept in case a future car has it.
+
 
 - The car's system uses two radars at the rear bumper corners, not the parking sensors. It lights a lamp in the door mirror.
-- Philippine press lists it [on the Premium only](https://mb.com.ph/article/10945286/drive/byd-sealion-6-dm-i-makes-bestseller-even-better-with-new-dynamic-and-premium-variants).
 - BYD's manuals disagree on the speed range: 15 to 150 km/h in the ones that name this model, and 13.6 to 146 km/h in another.
 - On DiLink 3, the simple value says something is there but not which side. The open-source app [OverDrive](https://github.com/yash-srivastava/Overdrive-release/pull/1653) gets the side from a lower-level car message. To receive it, the app first adds an entry to a list shared by the whole car system, so it is not a pure read.
 - OverDrive once showed [false warnings on a newer BYD](https://github.com/yash-srivastava/Overdrive-release/issues/2337) because it misread that message.
 
 ### B. Judge closeness from the 360 cameras
 
-This is the owner's idea, and it matches how the car is already driven: the 360 view is turned on by hand before a lane change, together with the mirrors.
+This is the owner's idea, and it matches how the car is already driven: the 360 view is turned on by hand before a lane change, together with the mirrors. With option A ruled out, the cameras are the only source left for the red shadow.
 
-- OverDrive's code has a camera setting for this model on DiLink 3, with all four views arriving as one wide picture. So getting the picture looks possible.
-- Finding vehicles in that picture is slow on this hardware: roughly 0.2 to 0.4 seconds for each view. A fast car or motorcycle could show up late.
-- The cameras have very wide lenses, so distances judged from the picture are rough.
-- When BYD's own 360 view needs the cameras, our app must let go of them.
+The Philippine Sealion 6 sold before 2027 came in one version, with a "360-degree view camera with See-Through Mode" and a 15.6 inch rotating screen ([TopGear Philippines, July 2024](https://www.topgear.com.ph/news/car-news/2024-byd-sealion-6-ph-a5100-20240725)). So the cameras are there. Read from the code of three open-source apps, none of them tested on this car:
+
+**Getting the picture**
+
+- [OverDrive](https://github.com/yash-srivastava/Overdrive-release) has a camera setting named "BYD Seal U DM-i (DiLink 3.0)". It opens camera 0 and gets one 5120 x 960 picture: four 1280 x 960 views side by side, in the order rear, left, right, front. Its notes say camera 1 opened without delivering pictures on the unit it was tested on.
+- All three apps reach the cameras through a hidden BYD camera class, not the standard Android camera. [BYD LaneWatch](https://github.com/Galalike/byd-lanewatch) logs a different picture size (1920 x 972) on an Atto 3, so the size has to be checked in the car.
+- OverDrive and [BYDMate](https://github.com/Marcomh92/BYDMate) open the cameras from a helper that runs through wireless debugging. LaneWatch's install steps don't mention debugging, but nothing shows that a normal app actually gets the picture. **So B and C most likely depend on wireless debugging (issues 2 and 60), the same as the car data.**
+- BYDMate's notes say newer car software turns debugging off at every restart, and it has a setting to turn it back on.
+
+**Letting BYD's own view win**
+
+- OverDrive watches for BYD's camera view, hands the camera over, and takes it back 200 ms after BYD's view closes.
+- LaneWatch hides when the car reports its 360 view as open, or when one of BYD's camera apps is in front. It checks every 1.5 seconds.
+- A BYDMate tester saw BYD's 360 view stutter while BYDMate kept the camera open underneath. Our app must let go fully, not share.
+
+**Reading the turn signal**
+
+- LaneWatch reads it from BYD's car data service: left, right or hazard, checked every 40 to 65 ms. BYDMate does the same every 150 ms. Both use the debugging helper as a fallback, so a normal app may not be allowed to read it (issue 64).
+
+**How fast vehicles can be found**
+
+Measured by OverDrive on a Snapdragon 662, which has the same processor cores and graphics chip as the car's chip:
+
+| Where it runs | Time for one picture | |
+|---|---|---|
+| Processor, one core | about 0.2 to 0.3 seconds | Measured by OverDrive |
+| Graphics chip | about 0.05 to 0.08 seconds | Measured by OverDrive. It moved off the graphics chip because it slowed the rest of the system down |
+| Android's AI accelerator | no gain: almost all of the work fell back to the processor | Measured by OverDrive |
+
+OverDrive checks for vehicles twice a second. A car coming up 30 km/h faster than us covers about 4 metres in half a second, so the shadow could appear a few metres late. **Estimated.**
+
+**What it costs against the YouTube limit**
+
+Checking both sides twice a second keeps one processor core busy about all the time. That is roughly an eighth of the whole processor, likely more than YouTube uses. **Estimated**, to be measured in issue 70. Two ways to make it lighter:
+
+- Check only while the turn signal is on, and only on the side being signalled. That is the moment the owner already checks the 360 view, and it costs nothing the rest of the time. The catch: screens like "Night, car on your right" show a shadow without signalling, and they would only work while signalling.
+- Check both sides all the time, but only once a second. Lighter, and later.
 
 ### C. A simpler version of B
 
-Show the live side camera when the driver signals, with the driver judging the distance. [OverDrive](https://github.com/yash-srivastava/Overdrive-release) and [BYD LaneWatch](https://github.com/Galalike/byd-lanewatch) both offer this. It is not in the seven screens, so it needs a decision first.
+Show the live side camera while the driver signals, and let the driver judge the distance. LaneWatch and BYDMate both do this. It needs no vehicle finding, so it is lighter and has no delay apart from the picture itself. It needs the same camera access as B. It is not in the seven screens, so it needs a decision first.
 
-**Next step:** check the mirror lamp and the trim. They decide whether A is possible at all.
+### Still possible: none
+
+If the cameras can't be opened, the app shows "Blind spot data unavailable" all the time and BYD's own 360 view stays the only check.
+
+**Next step:** once wireless debugging is confirmed (issue 2), check whether the app can get the side views, and what size the picture is. Before that, the owner chooses between B all the time, B only while signalling, C, or none.
 
 ## How light the app can be
 
@@ -129,7 +167,7 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 ## Parking sensors
 
 - The manual says they stop above 10 km/h, and also after D has been engaged for more than 10 seconds. After that, "no warning" may only mean the sensors are off.
-- Press reports give 4 rear sensors on the Dynamic and 6 sensors in total on the Premium.
+- How many sensors this car has is not confirmed. Count them on the bumpers. Press reports about newer Philippine variants don't apply to this car.
 
 ## Decisions already made
 
@@ -145,7 +183,7 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 
 ## Still to decide
 
-- Blind spots: A, B or C.
+- Blind spots: B all the time, B only while signalling, C, or none.
 - The car's real paint colour. The mockup uses white as a placeholder.
 - A licence for the code.
 - Whether the car model may be shared here. Its author based it on a model from another site, so its full origin is not confirmed.
@@ -155,6 +193,7 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 - [OverDrive](https://github.com/yash-srivastava/Overdrive-release): open source, and the most detailed for DiLink 3
 - [Yoldaş](https://yoldas.io/en/byd-seal-u-dm-i): lists this model as supported on versions starting with 13
 - [BYD LaneWatch](https://github.com/Galalike/byd-lanewatch): side camera when signalling
+- [BYDMate](https://github.com/Marcomh92/BYDMate): side cameras when signalling, and car data through wireless debugging
 - [Kinex](https://kinex.lexwah.com/): a home screen app that lists the Seal U and Sealion 6 DM-i as supported
 
 These are other people's projects. We haven't installed or tested any of them.
