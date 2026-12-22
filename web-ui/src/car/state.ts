@@ -24,6 +24,8 @@ export interface CarState {
   speedKmh: Reading<number>;
   /** true = show the speed, but never use it to choose the view. */
   speedFromGps: boolean;
+  /** How far the steering wheel is turned, in degrees. Right is above 0. */
+  steeringDeg: Reading<number>;
   batteryPercent: Reading<number>;
   electricRangeKm: Reading<number>;
   fuelPercent: Reading<number>;
@@ -45,6 +47,7 @@ export const UNKNOWN_CAR: CarState = {
   gear: null,
   speedKmh: null,
   speedFromGps: false,
+  steeringDeg: null,
   batteryPercent: null,
   electricRangeKm: null,
   fuelPercent: null,

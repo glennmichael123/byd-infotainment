@@ -31,7 +31,7 @@ export function onFrame(listener: FrameListener) {
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const hold = new WarningHold();
-const target: Target = { speedKmh: null, view: 'road', night: false, signal: 'off', warnings: {} };
+const target: Target = { speedKmh: null, steeringDeg: null, view: 'road', night: false, signal: 'off', warnings: {} };
 let frame = 0;
 let last: number | null = null;
 let holdTimer: ReturnType<typeof setTimeout> | undefined;
@@ -85,6 +85,7 @@ function update() {
   const before = { ...target };
   const lit = screen.get().open.join();
   target.speedKmh = state.speedKmh?.value ?? null;
+  target.steeringDeg = state.steeringDeg?.value ?? null;
   target.view = next.view;
   // Not knowing whether it is night is no reason to change the colours.
   target.night = state.night?.value ?? target.night;

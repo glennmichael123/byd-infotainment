@@ -38,6 +38,7 @@ The two pedals at the bottom drive a made-up car. They are only there while deve
 - Hold the **accelerator** or **brake** pedal to drive. With neither pressed the car slowly loses speed.
 - Once the car has stopped, the brake stays down until you tap it or press the accelerator. The gear strip appears: slide its small car up for R, down for D, or to the middle for P. A tap in the middle swaps P and N. In the car the strip can't be touched.
 - The made-up doors lock at 20 km/h and unlock in P, so you can see the padlock beside the clock snap shut. Tap the padlock to lock or unlock by hand.
+- Slide left or right on the road, or hold the left and right arrow keys, to steer. The blue path bends with the wheel, and the wheel turns back by itself.
 - Press **C** on the keyboard for everything else, and again to hide it. Pick one of the five screens, or **Play all**. `?screen=parked` in the address opens one directly.
 - Those controls also change every value, or make it unknown, and show what the drawing costs.
 

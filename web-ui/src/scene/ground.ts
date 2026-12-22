@@ -10,6 +10,22 @@ void main() {
   p = world.xz;
   gl_Position = projectionMatrix * viewMatrix * world;
 }`;
+/** The path, bent into a part of a circle that starts at the rear wheels. */
+const REAR_AXLE = '1.38';
+const BENT_VERTEX = `
+varying vec2 p;
+uniform float curve;
+void main() {
+  vec4 world = modelMatrix * vec4(position, 1.);
+  p = world.xz;
+  // Not past a quarter turn or so, or a tight turn would circle back to the car.
+  float s = min(p.y + ${REAR_AXLE}, 1.5 / max(abs(curve), .001));
+  float turn = curve * s, h = turn * .5;
+  float chord = s * (abs(h) < .001 ? 1. : sin(h) / h);
+  world.x = chord * sin(h) + p.x * cos(turn);
+  world.z = chord * cos(h) - p.x * sin(turn) - ${REAR_AXLE};
+  gl_Position = projectionMatrix * viewMatrix * world;
+}`;
 const HELPERS = `
 varying vec2 p;
 uniform float night;
@@ -38,12 +54,15 @@ void main() {
   gl_FragColor = vec4(c, down(5.7, 7.1, ax) * down(14., 66., z) * opacity);
 }`;
 
+/** A little narrower than the car, in metres. */
+const PATH_WIDTH = 1.5;
 const PATH = `
-uniform float opacity;
+uniform float opacity, curve;
 void main() {
-  float x = abs(p.x) / .36, z = p.y;
+  float x = abs(p.x) / ${PATH_WIDTH / 2}, z = p.y;
+  float end = min(46., 1.45 / max(abs(curve), .001) - ${REAR_AXLE});
   vec3 c = mix(vec3(.247, .525, .878), vec3(.239, .561, .878), night);
-  gl_FragColor = vec4(c, down(.86, 1., x) * down(10., 46., z) * smoothstep(.5, 4.5, z) * .9 * opacity);
+  gl_FragColor = vec4(c, down(.93, 1., x) * down(end * .2, end, z) * smoothstep(.5, 4.5, z) * .9 * opacity);
 }`;
 
 const PLAIN = `
@@ -93,25 +112,36 @@ export function createGround() {
   const roadOpacity = uniform(1);
   const plainOpacity = uniform(0);
   const offset = uniform(0);
+  const pathOpacity = uniform(0);
+  const curve = uniform(0);
   const strength = uniform([0, 0, 0, 0]);
   const red = uniform([0, 0, 0, 0]);
 
   let order = 0;
-  const flat = (width: number, length: number, z: number, body: string, uniforms: Record<string, IUniform> = {}) => {
+  const flat = (
+    width: number,
+    length: number,
+    z: number,
+    body: string,
+    uniforms: Record<string, IUniform> = {},
+    bent = false,
+  ) => {
     const mesh = new Mesh(
-      new PlaneGeometry(width, length),
+      new PlaneGeometry(width, length, 1, bent ? 60 : 1),
       new ShaderMaterial({
         transparent: true,
         // Drawn in order, with the car's picture last, so no depth is needed.
         depthWrite: false,
         depthTest: false,
         uniforms: { night, ...uniforms },
-        vertexShader: VERTEX,
+        vertexShader: bent ? BENT_VERTEX : VERTEX,
         fragmentShader: HELPERS + body,
       }),
     );
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.z = z;
+    // It can bend out of the box three.js thinks it is in.
+    mesh.frustumCulled = !bent;
     mesh.renderOrder = order++;
     mesh.updateMatrixWorld();
     mesh.matrixAutoUpdate = false;
@@ -119,7 +149,7 @@ export function createGround() {
     return mesh;
   };
   const road = flat(14.2, 88, 31, ROAD, { offset, opacity: roadOpacity });
-  const path = flat(0.72, 60, 21, PATH, { opacity: roadOpacity });
+  const path = flat(PATH_WIDTH, 48, 23, PATH, { opacity: pathOpacity, curve }, true);
   const plain = flat(13, 13, 0, PLAIN, { opacity: plainOpacity });
   flat(3.1, 6.5, 0, CONTACT_SHADOW);
   const glow = flat(12, 12, 0, GLOW, { strength, red });
@@ -135,7 +165,10 @@ export function createGround() {
       offset.value = motion.roadOffset;
       roadOpacity.value = motion.road;
       plainOpacity.value = 1 - motion.road;
-      road.visible = path.visible = motion.road > 0;
+      pathOpacity.value = motion.road * motion.path;
+      curve.value = motion.curve;
+      road.visible = motion.road > 0;
+      path.visible = pathOpacity.value > 0;
       plain.visible = motion.road < 1;
       glow.visible = false;
       CORNERS.forEach((corner, i) => {

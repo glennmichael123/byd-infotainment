@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Motion, type Target } from './motion.ts';
 import { cameraPosition, VIEWS } from './views.ts';
 
-const DRIVING: Target = { speedKmh: 36, view: 'road', night: false, signal: 'off', warnings: {} };
+const DRIVING: Target = { speedKmh: 36, steeringDeg: 0, view: 'road', night: false, signal: 'off', warnings: {} };
 const STOPPED: Target = { ...DRIVING, speedKmh: 0 };
 const run = (m: Motion, seconds: number, target: Target, dt = 1 / 30, each?: () => void) => {
   for (let i = 0; i < Math.round(seconds / dt); i++) {
@@ -147,6 +147,7 @@ describe('less motion', () => {
     const m = started(DRIVING);
     const target: Target = {
       speedKmh: 3,
+      steeringDeg: 0,
       view: 'above',
       night: true,
       signal: 'left',

@@ -8,6 +8,7 @@ export interface SimCar {
   gear: Gear | null;
   speedKmh: number | null;
   speedFromGps: boolean;
+  steeringDeg: number | null;
   night: boolean | null;
   brake: boolean | null;
   signal: Signal | null;
@@ -43,6 +44,7 @@ export const BASE: SimCar = {
   gear: 'D',
   speedKmh: 42,
   speedFromGps: false,
+  steeringDeg: 0,
   night: false,
   brake: false,
   signal: 'off',
@@ -111,6 +113,7 @@ function sendAll(now: number) {
     gear: read(s.gear),
     speedKmh: s.speedKmh === null ? null : read(speed),
     speedFromGps: s.speedFromGps,
+    steeringDeg: read(s.steeringDeg),
     batteryPercent: read(s.batteryPercent),
     electricRangeKm: read(s.electricRangeKm),
     fuelPercent: read(s.fuelPercent),
@@ -136,6 +139,7 @@ export function change(part: Partial<SimCar>, now = false) {
   if (part.gear === 'P' && sim.get().gear !== 'P' && sim.get().locked) part = { locked: LOCKS.unlocked, ...part };
   sim.set({ ...sim.get(), ...part });
   if ('speedKmh' in part) pedals = false;
+  if ('steeringDeg' in part) steered = false;
   const { gear, speedKmh } = sim.get();
   if (now || gear === 'P') speed = speedKmh ?? 0;
   sendAll(performance.now());
@@ -187,6 +191,64 @@ function drive(seconds: number) {
   if (speedKmh !== null && speedKmh !== speed) sim.set({ ...sim.get(), speedKmh: speed });
 }
 
+/** How far the made-up steering wheel turns, in degrees, and for each pixel of sliding. */
+const FULL_TURN = 360;
+const TURN_A_PIXEL = 0.5;
+/** How fast the arrow keys turn it, and how fast it comes back by itself, in degrees each second. */
+const TURNING = 120;
+const RETURNING = 240;
+/** Where the slide across the road began. */
+let slide: { x: number; from: number } | null = null;
+const arrows = new Set<string>();
+/** Steered by hand, so it turns back by itself. */
+let steered = false;
+
+function steer(degrees: number) {
+  steered = true;
+  sim.set({ ...sim.get(), steeringDeg: Math.max(-FULL_TURN, Math.min(FULL_TURN, degrees)) });
+}
+
+function steerBy(seconds: number) {
+  const { steeringDeg } = sim.get();
+  if (steeringDeg === null || slide) return;
+  const way = Number(arrows.has('ArrowRight')) - Number(arrows.has('ArrowLeft'));
+  if (way) return steer(steeringDeg + way * TURNING * seconds);
+  if (!steered) return;
+  const back = Math.sign(steeringDeg) * Math.min(Math.abs(steeringDeg), RETURNING * seconds);
+  steer(steeringDeg - back);
+  if (steeringDeg === back) steered = false;
+}
+
+/** Slide left or right anywhere on the road, or use the arrow keys, to steer the made-up car. */
+function listenForSteering() {
+  const stop = new AbortController();
+  const listen = <K extends keyof WindowEventMap>(name: K, on: (e: WindowEventMap[K]) => void) =>
+    addEventListener(name, on, { signal: stop.signal });
+  const inControl = (target: EventTarget | null) =>
+    target instanceof Element && target.closest('button, input, select, label, aside, [data-testid="strip"]') !== null;
+  const letGo = () => (slide = null);
+
+  listen('pointerdown', (e) => {
+    const { steeringDeg } = sim.get();
+    if (e.button === 0 && steeringDeg !== null && !inControl(e.target)) slide = { x: e.clientX, from: steeringDeg };
+  });
+  listen('pointermove', (e) => {
+    if (slide) steer(slide.from + (e.clientX - slide.x) * TURN_A_PIXEL);
+  });
+  listen('pointerup', letGo);
+  listen('pointercancel', letGo);
+  listen('keydown', (e) => {
+    if (e.key.startsWith('Arrow') && !(e.target instanceof Element && e.target.closest('input, select')))
+      arrows.add(e.key);
+  });
+  listen('keyup', (e) => void arrows.delete(e.key));
+  listen('blur', () => {
+    arrows.clear();
+    letGo();
+  });
+  return () => stop.abort();
+}
+
 /** Tapping the padlock locks or unlocks the made-up car. In the real app a tap does nothing. */
 function tapPadlock(e: Event) {
   if (!(e.target instanceof Element) || !e.target.closest('[data-testid="padlock"]')) return;
@@ -212,6 +274,7 @@ export function startSimulator() {
     last = now;
     const before = speed;
     drive(passed / 1000);
+    steerBy(passed / 1000);
     if (before < LOCK_KMH && speed >= LOCK_KMH && sim.get().locked === LOCKS.unlocked) change({ locked: LOCKS.locked });
     held = playing.get() ? held + passed : 0;
     if (held > HOLD_MS) {
@@ -222,8 +285,10 @@ export function startSimulator() {
     sendAll(now);
   }, TICK_MS);
   document.addEventListener('click', tapPadlock);
+  const stopSteering = listenForSteering();
   return () => {
     clearInterval(timer);
+    stopSteering();
     document.removeEventListener('click', tapPadlock);
   };
 }

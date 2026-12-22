@@ -177,6 +177,14 @@ export default function SimulatorPanel() {
                 onChange={(e) => change({ speedFromGps: e.target.checked })}
               />
             </label>
+            <label>
+              Steering unknown
+              <input
+                type="checkbox"
+                checked={s.steeringDeg === null}
+                onChange={(e) => change({ steeringDeg: e.target.checked ? null : 0 })}
+              />
+            </label>
             <Choice
               label="Light"
               value={s.night === null ? null : s.night ? 'night' : 'day'}

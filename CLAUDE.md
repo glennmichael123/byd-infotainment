@@ -28,6 +28,7 @@ Run these in `web-ui`: `npm run dev`, `npm test`, `npm run test:screens`, `npm r
 - No CPU or memory readout on the screens. It was removed on purpose.
 - The gear strip shows while the brake is pressed at 2 km/h or lower, and follows the real shifter: up for R, down for D. For show only, never a control.
 - A padlock left of the clock shows locked or unlocked on every screen, and snaps shut when the doors lock. On the Parked screen an open window lights up light red, and the rear glass does for an open boot, with words under "Parked" saying which. For show only: never lock, unlock, open or close anything.
+- The blue path bends with the steering wheel. If the angle is unknown there is no path, never a straight one. It shows where the car is turning, not where the road goes.
 - This is not a safety system. Testing never distracts the driver.
 - The repo is public. Never commit keys, the VIN, plate numbers, locations or other personal details.
 

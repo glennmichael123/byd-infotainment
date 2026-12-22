@@ -6,6 +6,8 @@ import { mixPose, VIEWS, type Pose } from './views.ts';
 export interface Target {
   /** null = unknown, so the road stands still. */
   speedKmh: number | null;
+  /** null = unknown, so there is no path. */
+  steeringDeg: number | null;
   view: View;
   night: boolean;
   signal: Signal;
@@ -15,6 +17,14 @@ export interface Target {
 /** Lane dashes repeat every 5.2 m. Wrapping at 100 of them keeps the numbers small. */
 export const DASH_REPEAT_M = 5.2;
 const WRAP_M = DASH_REPEAT_M * 100;
+
+/** From the front wheels to the rear ones, in metres. */
+const WHEELBASE_M = 2.765;
+/** Turns of the steering wheel for one of the front wheels. A usual figure, not known for this car. */
+const STEERING_RATIO = 16;
+/** How sharply the car turns: 1 divided by the radius in metres. Left is above 0, like x in the 3D. */
+export const curveOf = (steeringDeg: number) =>
+  -Math.tan(((steeringDeg / STEERING_RATIO) * Math.PI) / 180) / WHEELBASE_M;
 
 const SWING_S = 1.5;
 const NIGHT_S = 1;
@@ -40,6 +50,10 @@ export class Motion {
   roadOffset = 0;
   /** 0 = the plain ground, 1 = the road. */
   road = 1;
+  /** Where the blue path bends to. See curveOf. */
+  curve = 0;
+  /** 0 = no path, because the steering is unknown. */
+  path = 0;
   /** 0 = day, 1 = night. */
   night = 0;
   pose: Pose = VIEWS.road;
@@ -97,6 +111,12 @@ export class Motion {
     const road = target.view === 'road' ? 1 : 0;
     this.road = snap ? road : settle(this.road, road, follow(dt, road ? 2.4 : 5), 0.004);
 
+    const known = target.steeringDeg !== null;
+    // An unknown angle fades out where it was.
+    const curve = known ? curveOf(target.steeringDeg!) : this.curve;
+    this.curve = snap || this.path === 0 ? curve : settle(this.curve, curve, follow(dt, 9), 0.0001);
+    this.path = snap ? Number(known) : settle(this.path, Number(known), follow(dt, 6), 0.01);
+
     const night = target.night ? 1 : 0;
     this.night = snap
       ? night
@@ -131,6 +151,8 @@ export class Motion {
       this.speedKmh > 0 ||
       !this.arrived ||
       this.road !== road ||
+      this.curve !== curve ||
+      this.path !== Number(known) ||
       this.night !== night ||
       fading ||
       warning ||

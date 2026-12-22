@@ -13,6 +13,7 @@ describe('car messages', () => {
     const state = {
       gear: at('D'),
       speedKmh: at(42.4),
+      steeringDeg: at(-35.5),
       speedFromGps: false,
       batteryPercent: at(72),
       electricRangeKm: at(68),

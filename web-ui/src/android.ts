@@ -14,6 +14,7 @@ declare global {
 const LIMITS: Record<Exclude<keyof CarState, 'speedFromGps'>, number> = {
   gear: 1000,
   speedKmh: 1000,
+  steeringDeg: 500,
   brake: 1000,
   signal: 1000,
   parking: 500,

@@ -154,6 +154,8 @@ class CarTestActivity : Activity() {
             (1..9).map { Probe("radar.BYDAutoRadarDevice", "getRadarProbeState", it) } +
             (1..4).map { Probe("doorlock.BYDAutoDoorLockDevice", "getDoorLockStatus", it) } +
             (1..4).map { Probe("bodywork.BYDAutoBodyworkDevice", "getWindowState", it) } +
+            // 1 is how far the steering wheel is turned, 2 how fast it turns.
+            (1..2).map { Probe("bodywork.BYDAutoBodyworkDevice", "getSteeringWheelValue", it) } +
             // 1 to 4 are the doors, 5 the bonnet and 6 the boot.
             (1..6).map { Probe("bodywork.BYDAutoBodyworkDevice", "getDoorState", it) }
     }
