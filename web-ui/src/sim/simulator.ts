@@ -57,6 +57,11 @@ export const sim = createStore<SimCar>(BASE);
 export const preset = createStore<PresetName | null>(null);
 export const playing = createStore(false);
 
+export const GEARS: Gear[] = ['P', 'R', 'N', 'D'];
+export type Pedal = 'brake' | 'accelerator';
+/** The pedal held down right now. */
+export const foot = createStore<Pedal | null>(null);
+
 // So tests can set any value: simulator.change({ speedKmh: null }, true)
 declare global {
   interface Window {
@@ -69,8 +74,13 @@ const HOLD_MS = 6000;
 /** How fast the made-up car speeds up and brakes, in km/h each second. */
 const FASTER = 13;
 const SLOWER = 24;
+/** With no pedal pressed. */
+const ROLLING = 2;
+const TOP = { forward: 110, reverse: 20 };
 
 let speed = 0;
+/** The pedals drive the car, not a chosen speed. */
+let pedals = false;
 let shownMusic = '';
 
 function sendAll(now: number) {
@@ -100,6 +110,7 @@ function sendAll(now: number) {
 /** Changes the made-up car. The speed gets there like a real car, unless `now` is set. */
 export function change(part: Partial<SimCar>, now = false) {
   sim.set({ ...sim.get(), ...part });
+  if ('speedKmh' in part) pedals = false;
   const { gear, speedKmh } = sim.get();
   if (now || gear === 'P') speed = speedKmh ?? 0;
   sendAll(performance.now());
@@ -108,6 +119,40 @@ export function change(part: Partial<SimCar>, now = false) {
 export function choose(name: PresetName, now = false) {
   preset.set(name);
   change({ ...BASE, ...PRESETS[name].car }, now);
+}
+
+export function press(pedal: Pedal) {
+  const { brake } = sim.get();
+  playing.set(false);
+  preset.set(null);
+  // Once stopped the brake stays down, so one mouse can also pick a gear. Press again to let go.
+  if (pedal === 'brake' && brake && speed === 0) return change({ brake: false });
+  pedals = true;
+  foot.set(pedal);
+  // An unknown brake stays unknown.
+  if (brake !== null) change({ brake: pedal === 'brake' });
+}
+
+export function release(pedal: Pedal) {
+  if (foot.get() !== pedal) return;
+  foot.set(null);
+  if (pedal === 'brake' && speed > 0 && sim.get().brake) change({ brake: false });
+}
+
+/** Moves the speed for the time that passed, by the pedals or towards the chosen speed. */
+function drive(seconds: number) {
+  const { gear, speedKmh } = sim.get();
+  if (!pedals) {
+    const goal = speedKmh ?? 0;
+    const step = (goal < speed ? SLOWER : FASTER) * seconds;
+    speed = Math.abs(goal - speed) <= step ? goal : speed + Math.sign(goal - speed) * step;
+    return;
+  }
+  const pushing = foot.get() === 'accelerator' && gear !== 'P' && gear !== 'N';
+  const top = gear === 'R' ? TOP.reverse : TOP.forward;
+  if (pushing && speed < top) speed = Math.min(top, speed + FASTER * seconds);
+  else if (!pushing) speed = Math.max(0, speed - (foot.get() === 'brake' ? SLOWER : ROLLING) * seconds);
+  if (speedKmh !== null && speedKmh !== speed) sim.set({ ...sim.get(), speedKmh: speed });
 }
 
 export function startSimulator() {
@@ -127,9 +172,7 @@ export function startSimulator() {
     const now = performance.now();
     const passed = Math.min(1000, now - last);
     last = now;
-    const goal = sim.get().speedKmh ?? 0;
-    const step = ((goal < speed ? SLOWER : FASTER) * passed) / 1000;
-    speed = Math.abs(goal - speed) <= step ? goal : speed + Math.sign(goal - speed) * step;
+    drive(passed / 1000);
     held = playing.get() ? held + passed : 0;
     if (held > HOLD_MS) {
       held = 0;

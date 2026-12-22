@@ -33,11 +33,12 @@ Only lint runs on GitHub. The tests are there to run by hand when they help.
 
 ## The simulator
 
-The bar under the screen is the made-up car. It is only there while developing.
+The two pedals at the bottom drive a made-up car. They are only there while developing.
 
-- Pick one of the five screens, or **Play all**. `?screen=parked` in the address opens one directly.
-- **Brake pedal** presses the brake. At a standstill the gear strip appears, and the P, R, N and D buttons move the small car on it.
-- **More controls** changes every value, or makes it unknown. It also shows what the drawing costs.
+- Hold the **accelerator** or **brake** pedal to drive. With neither pressed the car slowly loses speed.
+- Once the car has stopped, the brake stays down until you press a pedal again. The gear strip appears: slide its small car up for D, down for R, or to the middle for P. A tap in the middle swaps P and N. In the car the strip can't be touched.
+- Press **C** on the keyboard for everything else, and again to hide it. Pick one of the five screens, or **Play all**. `?screen=parked` in the address opens one directly.
+- Those controls also change every value, or make it unknown, and show what the drawing costs.
 
 ## The Android app
 

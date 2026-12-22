@@ -30,7 +30,7 @@ const CarOutline = () => (
 /**
  * Shows while the brake is pressed at a standstill. The small car slides up for Drive and
  * down for Reverse when the real shifter moves. For show only: it can't be touched, and
- * nothing in this app can change the gear.
+ * nothing in this app can change the gear. Only the simulator lets you slide it.
  */
 export function GearStrip() {
   const shown = useStore(car, showGearStrip);

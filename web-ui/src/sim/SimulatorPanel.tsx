@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { CORNERS, TYRES, type Gear, type Near, type Signal } from '../car/state.ts';
+import { CORNERS, TYRES, type Near, type Signal } from '../car/state.ts';
 import { cost } from '../scene/status.ts';
 import { useStore } from '../store.ts';
 import {
   BASE,
   change,
   choose,
+  GEARS,
   playing,
   PRESET_NAMES,
   PRESETS,
@@ -14,6 +15,8 @@ import {
   startSimulator,
   TRACK,
 } from './simulator.ts';
+import { Pedals } from './Pedals.tsx';
+import { ShiftBySliding } from './ShiftBySliding.tsx';
 import styles from './SimulatorPanel.module.css';
 
 const UNKNOWN = 'unknown';
@@ -83,7 +86,6 @@ const MUSIC = {
   none: { access: true, track: null },
   'not allowed': { access: false },
 } as const;
-const GEARS: Gear[] = ['P', 'R', 'N', 'D'];
 const SIGNALS: Signal[] = ['off', 'left', 'right', 'hazard'];
 const NEAR: Near[] = ['clear', 'close', 'veryClose', 'unknown'];
 
@@ -119,59 +121,50 @@ export default function SimulatorPanel() {
   const current = useStore(preset, (v) => v);
   const loop = useStore(playing, (v) => v);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === 'c' && !e.metaKey && !e.ctrlKey && !e.altKey) setOpen((now) => !now);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
   const music = (Object.keys(MUSIC) as (keyof typeof MUSIC)[]).find(
     (k) => JSON.stringify(MUSIC[k]) === JSON.stringify(s.music),
   );
 
   return (
-    <aside className={styles.panel} aria-label="Simulator" data-testid="simulator">
-      <div className={styles.row}>
-        {PRESET_NAMES.map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={name === current}
-            onClick={() => {
-              playing.set(false);
-              choose(name);
-            }}
-          >
-            {PRESETS[name].label}
-          </button>
-        ))}
-        <button type="button" aria-pressed={loop} onClick={() => playing.set(!loop)}>
-          {loop ? 'Pause' : 'Play all'}
-        </button>
-        <button type="button" aria-pressed={s.brake === true} onClick={() => change({ brake: !s.brake })}>
-          Brake pedal
-        </button>
-        {s.brake &&
-          GEARS.map((gear) => (
-            <button
-              key={gear}
-              type="button"
-              aria-pressed={gear === s.gear}
-              onClick={() => change({ gear, speedKmh: 0 })}
-            >
-              {gear}
-            </button>
-          ))}
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Fewer controls' : 'More controls'}
-        </button>
-      </div>
+    <aside className={styles.simulator} aria-label="Simulator" data-testid="simulator">
       {open && (
-        <>
+        <div className={styles.panel}>
+          <div className={styles.row}>
+            {PRESET_NAMES.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={name === current}
+                onClick={() => {
+                  playing.set(false);
+                  choose(name);
+                }}
+              >
+                {PRESETS[name].label}
+              </button>
+            ))}
+            <button type="button" aria-pressed={loop} onClick={() => playing.set(!loop)}>
+              {loop ? 'Pause' : 'Play all'}
+            </button>
+          </div>
           <Cost />
           <div className={styles.row}>
             <Choice label="Gear" value={s.gear} options={GEARS} onChange={(gear) => change({ gear })} />
-            <Amount
-              label="Speed"
-              value={s.speedKmh}
-              max={110}
-              sample={42}
-              onChange={(speedKmh) => change({ speedKmh })}
-            />
+            <label>
+              Speed unknown
+              <input
+                type="checkbox"
+                checked={s.speedKmh === null}
+                onChange={(e) => change({ speedKmh: e.target.checked ? null : 42 })}
+              />
+            </label>
             <label>
               Speed from GPS
               <input
@@ -260,8 +253,10 @@ export default function SimulatorPanel() {
               />
             ))}
           </div>
-        </>
+        </div>
       )}
+      <Pedals />
+      <ShiftBySliding />
     </aside>
   );
 }
