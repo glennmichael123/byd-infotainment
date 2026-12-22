@@ -4,19 +4,15 @@ import { mixPose, VIEWS, type Pose } from './views.ts';
 
 /** What the screen should end up showing. */
 export interface Target {
-  /** null = unknown, so the road stands still. */
+  /** null = unknown. */
   speedKmh: number | null;
-  /** null = unknown, so there is no path. */
+  /** null = unknown, so the car stands straight. */
   steeringDeg: number | null;
   view: View;
   night: boolean;
   signal: Signal;
   warnings: Warnings;
 }
-
-/** Lane dashes repeat every 5.2 m. Wrapping at 100 of them keeps the numbers small. */
-export const DASH_REPEAT_M = 5.2;
-const WRAP_M = DASH_REPEAT_M * 100;
 
 /** The most the car turns on the screen, in radians. About 9 degrees, so it stays in its lane. */
 const MOST_TURN = 0.16;
@@ -52,14 +48,10 @@ const settle = (from: number, to: number, k: number, near: number) =>
  */
 export class Motion {
   speedKmh = 0;
-  /** Metres driven, wrapped. */
-  roadOffset = 0;
   /** 0 = the plain ground, 1 = the road. */
   road = 1;
   /** How far the steering turns the car. See turnOf. */
   private turn = 0;
-  /** 0 = no path, because the steering is unknown. */
-  path = 0;
   /** 0 = day, 1 = night. */
   night = 0;
   pose: Pose = VIEWS.road;
@@ -113,7 +105,7 @@ export class Motion {
     this.turning = (this.turning - EASE * push * dt) * left;
   }
 
-  /** `calm` = the system asks for less motion: changes happen at once and the road is still. */
+  /** `calm` = the system asks for less motion: changes happen at once. */
   step(dt: number, target: Target, calm = false): boolean {
     const snap = calm || !this.started;
     this.started = true;
@@ -124,7 +116,6 @@ export class Motion {
       snap || target.speedKmh === null || (speed === 0 && this.speedKmh < 1)
         ? speed
         : settle(this.speedKmh, speed, follow(dt, 8), 0.02);
-    if (!calm) this.roadOffset = (this.roadOffset + (this.speedKmh / 3.6) * dt) % WRAP_M;
 
     if (target.view !== this.view) {
       this.view = target.view;
@@ -138,10 +129,8 @@ export class Motion {
     const road = target.view === 'road' ? 1 : 0;
     this.road = snap ? road : settle(this.road, road, follow(dt, road ? 2.4 : 5), 0.004);
 
-    const known = target.steeringDeg !== null;
-    const turn = known ? turnOf(target.steeringDeg!) : 0;
+    const turn = target.steeringDeg === null ? 0 : turnOf(target.steeringDeg);
     this.steer(turn, snap ? Infinity : dt);
-    this.path = snap ? Number(known) : settle(this.path, Number(known), follow(dt, 6), 0.01);
 
     const night = target.night ? 1 : 0;
     this.night = snap
@@ -174,11 +163,10 @@ export class Motion {
 
     if (calm) return false;
     return (
-      this.speedKmh > 0 ||
+      this.speedKmh !== speed ||
       !this.arrived ||
       this.road !== road ||
       this.turn !== turn ||
-      this.path !== Number(known) ||
       this.night !== night ||
       fading ||
       warning ||

@@ -16,29 +16,22 @@ const started = (target: Target) => {
   return m;
 };
 
-describe('road', () => {
-  it('moves at the real speed, whatever the frame rate', () => {
-    for (const dt of [1 / 60, 1 / 30, 1 / 5]) {
-      const m = started(DRIVING);
-      run(m, 3, DRIVING, dt);
-      expect(m.roadOffset).toBeCloseTo(30, 1); // 36 km/h = 10 m/s
-    }
-  });
-
-  it('wraps at a whole number of dashes', () => {
-    const m = started(DRIVING);
-    run(m, 60, DRIVING);
-    expect(m.roadOffset).toBeCloseTo(600 - 520, 0);
-  });
-
-  it('stands completely still when stopped, or when the speed is unknown', () => {
-    for (const speedKmh of [0, null]) {
+describe('driving', () => {
+  it('has nothing to draw at a steady speed, when stopped, or when the speed is unknown', () => {
+    for (const speedKmh of [36, 0, null]) {
       const m = started(DRIVING);
       run(m, 3, { ...DRIVING, speedKmh });
-      const before = m.roadOffset;
       expect(m.step(1 / 30, { ...DRIVING, speedKmh })).toBe(false);
-      expect(m.roadOffset).toBe(before);
     }
+  });
+
+  it('turns the car towards the steering, holds it there, and straightens it when the angle is unknown', () => {
+    const m = started(DRIVING);
+    run(m, 4, { ...DRIVING, steeringDeg: 40 });
+    expect(m.heading).toBeLessThan(-0.1);
+    expect(m.step(1 / 30, { ...DRIVING, steeringDeg: 40 })).toBe(false);
+    run(m, 4, { ...DRIVING, steeringDeg: null });
+    expect(m.heading).toBe(0);
   });
 
   it('eases between readings without lagging', () => {
@@ -156,7 +149,7 @@ describe('less motion', () => {
       warnings: { frontRight: 'veryClose' },
     };
     expect(m.step(1 / 30, target, true)).toBe(false);
-    expect(m).toMatchObject({ speedKmh: 3, roadOffset: 0, road: 0, night: 1, arrived: true, blinkOn: true, pulse: 1 });
+    expect(m).toMatchObject({ speedKmh: 3, road: 0, night: 1, arrived: true, blinkOn: true, pulse: 1 });
     expect(m.glow.frontRight).toEqual({ strength: 1, red: 1 });
   });
 });

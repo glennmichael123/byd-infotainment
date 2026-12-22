@@ -38,7 +38,7 @@ The two pedals at the bottom drive a made-up car. They are only there while deve
 - Hold the **accelerator** or **brake** pedal to drive. With neither pressed the car slowly loses speed.
 - Once the car has stopped, the brake stays down until you tap it or press the accelerator. The gear strip appears: slide its small car up for R, down for D, or to the middle for P. A tap in the middle swaps P and N. In the car the strip can't be touched.
 - The made-up doors lock at 20 km/h and unlock in P, so you can see the padlock beside the clock snap shut. Tap the padlock to lock or unlock by hand.
-- Slide left or right on the road, or hold the left and right arrow keys, to steer. The car turns with the wheel and the blue path follows, and the wheel turns back by itself.
+- Slide left or right on the road, or hold the left and right arrow keys, to steer. The car turns with the wheel, and the wheel turns back by itself.
 - Press **C** on the keyboard for everything else, and again to hide it. Pick one of the five screens, or **Play all**. `?screen=parked` in the address opens one directly.
 - Those controls also change every value, or make it unknown, and show what the drawing costs.
 
@@ -72,9 +72,9 @@ the car  ->  small Android app  ->  web screens
 
 The Android app reads the car through BYD's own SDK and sends messages. The SDK is part of the car's system and isn't published, so the app looks for it by name while running. Away from the car every value is unknown. The screens check every message in `src/car`, choose what to show in `src/screen.ts` and move it in `src/motion.ts`. The simulator sends the same messages, so the screens can't tell the difference.
 
-To stay light, the 3D car is drawn once and kept as a picture. Only the road is redrawn while driving, at most 30 times a second, and nothing is drawn when nothing moves.
+To stay light, the 3D car is drawn once and kept as a picture. It is drawn again only when something about it changes, such as a lamp or the steering, at most 30 times a second. Nothing is drawn when nothing moves, not even while driving steadily.
 
-The blue path is decoration. It doesn't show navigation or the real lanes.
+The road is decoration. It doesn't show the real lanes.
 
 ## Rules
 

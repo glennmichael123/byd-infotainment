@@ -62,14 +62,15 @@ test.describe('moving', () => {
     expect(await during(page, 1500)).toMatchObject({ frames: 0, carDraws: 0 });
   });
 
-  test('driving draws at most 30 times a second and never draws the car again', async ({ page }) => {
+  test('signalling draws at most 30 times a second, and steady driving draws nothing', async ({ page }) => {
     await page.goto('/?screen=driving-day');
     await page.getByTestId('loading').waitFor({ state: 'detached' });
     await page.waitForTimeout(500);
-    const { frames, carDraws, calls } = await during(page, 2000);
+    expect(await during(page, 1500)).toMatchObject({ frames: 0, carDraws: 0 });
+    await page.evaluate(() => window.simulator!.change({ signal: 'left' }));
+    const { frames, calls } = await during(page, 2000);
     expect(frames).toBeGreaterThan(20);
     expect(frames).toBeLessThanOrEqual(64);
-    expect(carDraws).toBe(0);
     expect(calls).toBeLessThanOrEqual(6);
   });
 
@@ -84,7 +85,7 @@ test.describe('moving', () => {
           callback(time);
         });
     });
-    await page.goto('/?screen=driving-day');
+    await page.goto('/?screen=signalling-left');
     const canvas = page.locator('main canvas');
     await expect(canvas).toHaveAttribute('width', '1920');
     await expect.poll(async () => (await cost(page)).level, { timeout: 20_000 }).toBeGreaterThanOrEqual(1);
