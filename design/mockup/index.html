@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moving cockpit mockup</title>
+<meta name="claude:search" content="An animated mockup of a car cockpit screen. A white Sealion 6 drives on a moving road and seven buttons switch between driving by day or night, signalling, slow parking and parked, with a red shadow where a car is close. Dark page around one wide 3D screen. Also: infotainment prototype, dashboard demo, blind spot display.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0a0c0e;color:#e9edef;font:16px/1.4 'Hanken Grotesk','Segoe UI',sans-serif;overflow-x:clip;color-scheme:dark}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #6db4ff;outline-offset:2px}
+#stage{position:relative;overflow:hidden;border-radius:14px;background:#eceff2;width:min(100%,calc((100vh - 250px)*16/9));min-width:min(100%,640px);aspect-ratio:16/9;flex:none}
+#stage:fullscreen{width:100vw;height:100vh;border-radius:0;background:#000;display:grid;place-items:center}
+#fit{position:absolute;inset:0;overflow:hidden}
+#stage:fullscreen #fit{position:relative;inset:auto;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#161b1f;font-size:18px;transition:opacity .5s}
+#load.done{opacity:0;pointer-events:none}
+/* the car screen, laid out at 1920 x 1080 and scaled to fit */
+#ui{--pan:#fff;--ink:#161b1f;--mut:#4f5a62;--acc:#2b6fcb;--sh:0 4px 22px rgba(25,35,45,.13);--on:#fff;
+ position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:var(--ink);font-size:24px;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .8s .2s}
+#ui.night{--pan:#181e23;--ink:#f1f4f5;--mut:#a3aeb6;--acc:#5aa5ee;--sh:none;--on:#07131f}
+#ui.on{opacity:1}
+#ui *{transition:color .7s,background-color .7s,opacity .45s,transform .45s}
+#gear{position:absolute;left:32px;top:41px;display:flex;gap:26px;font-size:36px;line-height:1;font-weight:300;color:var(--mut)}
+#gear .is{color:var(--ink);font-weight:500}
+#speed{position:absolute;left:24px;top:88px;display:flex;align-items:baseline;gap:18px}
+#speed b{font-size:216px;font-weight:200;line-height:.95;letter-spacing:-.035em}
+#speed span{font-size:32px;font-weight:300;color:var(--mut)}
+#parked{position:absolute;left:28px;top:98px;font-size:104px;font-weight:200;line-height:1;letter-spacing:-.02em}
+#tr{position:absolute;right:32px;top:37px;display:grid;gap:6px}
+#tr .row{display:flex;align-items:center;justify-content:flex-end;height:44px;font-size:32px;font-weight:300}
+.lv{height:44px;display:flex;align-items:center;justify-content:flex-end;font-size:26px;line-height:1;color:var(--mut)}.lv b{margin-left:18px;font-size:36px;font-weight:300;color:var(--ink)}.lv svg{display:block;flex:none;width:58px;height:32px;margin-left:12px;color:var(--ink)}
+#stats{position:absolute;right:32px;top:6px;font-size:20px;line-height:1.2;color:var(--mut);white-space:nowrap}
+.card{position:absolute;bottom:32px;width:600px;height:104px;border-radius:24px;background:var(--pan);box-shadow:var(--sh);display:flex;align-items:center;overflow:hidden}
+#music{left:32px;padding:0 12px 0 16px}#music .art{width:72px;height:72px;border-radius:16px;background:var(--acc);color:var(--on);display:grid;place-items:center;flex:none}
+#music p{margin:0;flex:1;padding-left:20px;font-size:27px;line-height:1.25}#music small{display:block;font-size:23px;color:var(--mut)}
+#music .b{width:72px;height:72px;border-radius:36px;display:grid;place-items:center}
+#tyres{right:32px;justify-content:space-between;padding:0 30px;color:var(--mut);line-height:1.25}
+#tyres div{text-align:center;font-size:22px;line-height:1.2}#tyres b{display:block;font-size:32px;font-weight:300;color:var(--ink)}
+.wh{position:absolute;width:150px;text-align:center;font-size:23px;color:var(--mut)}.wh b{display:block;font-size:44px;font-weight:300;line-height:1.1;color:var(--ink)}.wh small{font-size:24px;color:var(--mut)}
+.chip{position:absolute;height:60px;border-radius:30px;padding:0 26px 0 22px;background:var(--pan);box-shadow:var(--sh);display:flex;align-items:center;gap:14px;font-size:27px;white-space:nowrap}
+#cl{right:1270px;top:560px;transform:translateX(24px)}#cr{left:1270px;top:560px;transform:translateX(-24px)}
+#cm{left:960px;top:300px;transform:translate(-50%,-16px)}#cm.show{transform:translate(-50%,0)!important}
+.over #cl{right:1240px;top:300px}.over #cr{left:1240px;top:300px}
+.arr{position:absolute;top:466px;width:76px;height:64px;transition:none!important}#al{left:574px}#ar{left:1270px}
+.off{opacity:0!important;pointer-events:none}.chip.show{transform:none!important}
+/* controls under the screen */
+#ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1240px}
+#ctl button{min-width:44px;height:44px;padding:0 16px;border-radius:22px;background:#1c2226;color:#dfe5e8}
+#ctl button[aria-pressed=true]{background:#e9edef;color:#0a0c0e}
+#ctl .alt{background:none;box-shadow:inset 0 0 0 1px #46525a}
+
+#credit{margin:0;color:#8b979f;font-size:13px;text-align:center;max-width:76ch}#credit a{color:#b9c4ca}
+@media(prefers-reduced-motion:reduce){#ui *,#load{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.min.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main>
+<div id="stage"><div id="fit">
+ <div id="load" role="status">Loading your car</div>
+ <div id="ui">
+  <div id="gear" role="img" aria-label="Gear D"><span>P</span><span>R</span><span>N</span><span>D</span></div>
+  <div id="speed"><b id="num">42</b><span>km/h</span></div>
+  <div id="parked" class="off">Parked</div>
+  <div id="tr"><div class="lv" role="img" aria-label="Battery and fuel together 76 percent, 678 kilometres left"><span>678 km</span><b>76%</b><svg viewBox="0 0 58 32" fill="none"><rect x="1.25" y="3.25" width="50.5" height="25.5" rx="8" stroke="currentColor" stroke-width="2.5" opacity=".42"/><path d="M54.5 11.6c1.7.7 2.8 2.4 2.8 4.4s-1.1 3.7-2.8 4.4z" fill="currentColor" opacity=".48"/><rect x="5" y="7" width="32.7" height="18" rx="4.6" fill="currentColor"/></svg></div>
+   <div class="row"><span id="clock">2:10 PM</span></div></div>
+  <div id="stats">CPU 12% · Memory 210 MB</div>
+  <svg id="al" class="arr off" viewBox="0 0 52 44" aria-hidden="true"><path d="M24 4 4 22l20 18V29h24V15H24z" fill="#1e9e57"/></svg>
+  <svg id="ar" class="arr off" viewBox="0 0 52 44" aria-hidden="true"><path d="M28 4l20 18-20 18V29H4V15h24z" fill="#1e9e57"/></svg>
+  <div id="cl" class="chip off" role="status"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><path d="M13 2.5 25 23.5H1z" fill="#d3241b"/><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><line x1="13" y1="10" x2="13" y2="16.4"/></g><circle cx="13" cy="20" r="1.6" fill="#fff"/></svg><span></span></div>
+  <div id="cr" class="chip off" role="status"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><path d="M13 2.5 25 23.5H1z" fill="#d3241b"/><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><line x1="13" y1="10" x2="13" y2="16.4"/></g><circle cx="13" cy="20" r="1.6" fill="#fff"/></svg><span></span></div>
+  <div id="cm" class="chip off" role="status"></div>
+  <section id="music" class="card" aria-label="Now playing"><div class="art"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M9 18V5.5l11-2V16"/><circle cx="6.3" cy="18" r="2.7"/><circle cx="17.3" cy="16" r="2.7"/></svg></div><p>Evening drive<small>Sample artist</small></p><span class="b"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M18 6v12l-8.5-6zM6.5 6v12"/></svg></span><span class="b"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></span><span class="b"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M6 6v12l8.5-6zM17.5 6v12"/></svg></span></section>
+  <section id="tyres" class="card" aria-label="Tyre pressure"><span>Tyres<br>psi</span><div><b>36</b>Front L</div><div><b>36</b>Front R</div><div><b>35</b>Rear L</div><div><b>35</b>Rear R</div></section>
+  <div id="wheels" class="off"><div class="wh" style="left:850px;top:760px"><b>35 <small>psi</small></b>Rear right</div><div class="wh" style="left:1330px;top:560px"><b>36 <small>psi</small></b>Front right</div><div class="wh" style="left:330px;top:560px"><b>35 <small>psi</small></b>Rear left</div><div class="wh" style="left:1190px;top:170px"><b>36 <small>psi</small></b>Front left</div></div>
+ </div>
+</div></div>
+<div id="ctl" role="group" aria-label="Screens"></div>
+<p id="credit">All values are samples. 76% is the average of battery (72%) and fuel (80%), and 678 km is both ranges added. CPU and memory will be live in the car. Car model: <a href="https://sketchfab.com/3d-models/2024-byd-seal-u-dm-i-e3a2ef09dcc547ccafe1687328ec05f0">2024 BYD Seal U DM-i</a> by Ddiaz Design, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, simplified and repainted.</p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
