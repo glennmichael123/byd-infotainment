@@ -14,7 +14,7 @@ Don't start the Android app until issue 2 is answered in the car. It decides whe
 
 ## Rules
 
-- Exactly the seven screens in the mockup. Keep it simple, and ask before adding anything. Issue 77 lists what was left out on purpose.
+- Exactly the seven screens in the mockup, plus the live side camera while signalling, which the owner added for blind spots. Keep it simple, and ask before adding anything. Issue 77 lists what was left out on purpose.
 - A normal app only: no root, no firmware changes, no Google Play Services.
 - Only read from the car. Never control it.
 - Unknown is never shown as clear. If the car doesn't share a value, the screen says so.

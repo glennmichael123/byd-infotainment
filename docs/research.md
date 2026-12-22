@@ -48,7 +48,7 @@ The owner confirmed on 22 December 2026 that this car has no blind spot detectio
 - On DiLink 3, the simple value says something is there but not which side. The open-source app [OverDrive](https://github.com/yash-srivastava/Overdrive-release/pull/1653) gets the side from a lower-level car message. To receive it, the app first adds an entry to a list shared by the whole car system, so it is not a pure read.
 - OverDrive once showed [false warnings on a newer BYD](https://github.com/yash-srivastava/Overdrive-release/issues/2337) because it misread that message.
 
-### B. Judge closeness from the 360 cameras
+### B. Judge closeness from the 360 cameras: not chosen
 
 This is the owner's idea, and it matches how the car is already driven: the 360 view is turned on by hand before a lane change, together with the mirrors. With option A ruled out, the cameras are the only source left for the red shadow.
 
@@ -90,15 +90,20 @@ Checking both sides twice a second keeps one processor core busy about all the t
 - Check only while the turn signal is on, and only on the side being signalled. That is the moment the owner already checks the 360 view, and it costs nothing the rest of the time. The catch: screens like "Night, car on your right" show a shadow without signalling, and they would only work while signalling.
 - Check both sides all the time, but only once a second. Lighter, and later.
 
-### C. A simpler version of B
+### C. Live side camera while signalling: chosen
 
-Show the live side camera while the driver signals, and let the driver judge the distance. LaneWatch and BYDMate both do this. It needs no vehicle finding, so it is lighter and has no delay apart from the picture itself. It needs the same camera access as B. It is not in the seven screens, so it needs a decision first.
+The owner chose this on 22 December 2026.
+
+
+Show the live side camera while the driver signals, and let the driver judge the distance. LaneWatch and BYDMate both do this. It needs no vehicle finding, so it is lighter and has no delay apart from the picture itself. It needs the same camera access as B. It adds a view the seven screens don't have, so it still needs a design in the mockup.
 
 ### Still possible: none
 
 If the cameras can't be opened, the app shows "Blind spot data unavailable" all the time and BYD's own 360 view stays the only check.
 
-**Next step:** once wireless debugging is confirmed (issue 2), check whether the app can get the side views, and what size the picture is. Before that, the owner chooses between B all the time, B only while signalling, C, or none.
+**Next step:** once wireless debugging is confirmed (issue 2), check whether the app can get the side views, and what size the picture is. Meanwhile, the side view needs a design in the mockup.
+
+Without B, nothing tells the app that a car is close. The red shadow and the screens built around it ("Night, car on your right", "Signalling left, car there", "Something close, side unknown" and "Blind spot data unavailable") have no source while driving. The parking corners still come from the parking sensors.
 
 ## How light the app can be
 
@@ -171,7 +176,7 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 
 ## Decisions already made
 
-- Seven screens only. No map, dashcam, sentry mode, car controls or separate reverse screen.
+- Seven screens, plus the live side camera while signalling (chosen 22 December 2026). No map, dashcam, sentry mode, car controls or separate reverse screen.
 - A normal app: no root, no firmware changes, no Google Play Services.
 - It only reads from the car and never controls it.
 - The wheels don't spin. Only the road moves, which keeps the app light.
@@ -183,7 +188,8 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 
 ## Still to decide
 
-- Blind spots: B all the time, B only while signalling, C, or none.
+- What happens to the red shadow while driving, now that nothing detects close cars. The four screens built around it need a decision.
+- How the live side view looks and where it sits on the screen.
 - The car's real paint colour. The mockup uses white as a placeholder.
 - A licence for the code.
 - Whether the car model may be shared here. Its author based it on a model from another site, so its full origin is not confirmed.
