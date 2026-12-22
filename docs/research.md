@@ -6,9 +6,9 @@ Last updated 22 December 2026. The car is a BYD Sealion 6 DM-i (sold in Europe a
 
 ## Where we stopped
 
-- The design is done: seven screens, in [`design/mockup`](../design/mockup). No app code exists yet.
+- The design is done: five screens, in [`design/mockup`](../design/mockup). No app code exists yet.
 - The biggest unknown is whether the car lets us install our own app at all.
-- The owner's car has no blind spot system of its own, so option A is out. The red shadow can only come from the 360 cameras (B or C), or not at all.
+- Blind spots are left out of the first version (decided 22 December 2026). The owner's car has no blind spot system of its own, and the camera options are parked until after the first version. The research below is kept for then.
 - How light the app must be (issue 78) is researched on the Mac. See [How light the app can be](#how-light-the-app-can-be). The numbers for the car are still estimates.
 
 ## Check these in the car next
@@ -36,7 +36,9 @@ Do these while parked.
 | CPU and memory | An Android app can measure its own use, but not the whole system's | Sure |
 | Car's home buttons | BYD's bottom buttons stay on screen, so the app fills only the area above them | Seen by the owner |
 
-## Blind spots
+## Blind spots: after the first version
+
+The owner decided on 22 December 2026 to leave blind spots out of the first version and come back to them later. The first version has no red shadow while driving and no live side camera. The notes below are kept for when this is picked up again.
 
 ### A. Read the car's own warning: ruled out
 
@@ -48,7 +50,7 @@ The owner confirmed on 22 December 2026 that this car has no blind spot detectio
 - On DiLink 3, the simple value says something is there but not which side. The open-source app [OverDrive](https://github.com/yash-srivastava/Overdrive-release/pull/1653) gets the side from a lower-level car message. To receive it, the app first adds an entry to a list shared by the whole car system, so it is not a pure read.
 - OverDrive once showed [false warnings on a newer BYD](https://github.com/yash-srivastava/Overdrive-release/issues/2337) because it misread that message.
 
-### B. Judge closeness from the 360 cameras: not chosen
+### B. Judge closeness from the 360 cameras
 
 This is the owner's idea, and it matches how the car is already driven: the 360 view is turned on by hand before a lane change, together with the mirrors. With option A ruled out, the cameras are the only source left for the red shadow.
 
@@ -90,20 +92,15 @@ Checking both sides twice a second keeps one processor core busy about all the t
 - Check only while the turn signal is on, and only on the side being signalled. That is the moment the owner already checks the 360 view, and it costs nothing the rest of the time. The catch: screens like "Night, car on your right" show a shadow without signalling, and they would only work while signalling.
 - Check both sides all the time, but only once a second. Lighter, and later.
 
-### C. Live side camera while signalling: chosen
+### C. Live side camera while signalling
 
-The owner chose this on 22 December 2026.
-
-
-Show the live side camera while the driver signals, and let the driver judge the distance. LaneWatch and BYDMate both do this. It needs no vehicle finding, so it is lighter and has no delay apart from the picture itself. It needs the same camera access as B. It adds a view the seven screens don't have, so it still needs a design in the mockup.
+Show the live side camera while the driver signals, and let the driver judge the distance. LaneWatch and BYDMate both do this. It needs no vehicle finding, so it is lighter and has no delay apart from the picture itself. It needs the same camera access as B. It adds a view the five screens don't have, so it needs a design in the mockup first.
 
 ### Still possible: none
 
-If the cameras can't be opened, the app shows "Blind spot data unavailable" all the time and BYD's own 360 view stays the only check.
+BYD's own 360 view stays the only check. This is the first version.
 
-**Next step:** once wireless debugging is confirmed (issue 2), check whether the app can get the side views, and what size the picture is. Meanwhile, the side view needs a design in the mockup.
-
-Without B, nothing tells the app that a car is close. The red shadow and the screens built around it ("Night, car on your right", "Signalling left, car there", "Something close, side unknown" and "Blind spot data unavailable") have no source while driving. The parking corners still come from the parking sensors.
+**When this is picked up again:** the owner's earlier choice was C, the live side camera while signalling. A middle way is C plus looking for cars on the signalled side only, so a red shadow can light up while signalling. Either way, first check that the app can get the side views at all, which most likely needs wireless debugging (issue 2). The parking corners still come from the parking sensors.
 
 ## How light the app can be
 
@@ -176,7 +173,7 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 
 ## Decisions already made
 
-- Seven screens, plus the live side camera while signalling (chosen 22 December 2026). No map, dashcam, sentry mode, car controls or separate reverse screen.
+- Five screens: driving by day, driving by night, signalling, slow parking and parked. No blind spots in the first version (decided 22 December 2026). No map, dashcam, sentry mode, car controls or separate reverse screen.
 - A normal app: no root, no firmware changes, no Google Play Services.
 - It only reads from the car and never controls it.
 - The wheels don't spin. Only the road moves, which keeps the app light.
@@ -188,8 +185,6 @@ The wheels don't spin. The owner decided this on 22 December 2026, to keep the a
 
 ## Still to decide
 
-- What happens to the red shadow while driving, now that nothing detects close cars. The four screens built around it need a decision.
-- How the live side view looks and where it sits on the screen.
 - The car's real paint colour. The mockup uses white as a placeholder.
 - A licence for the code.
 - Whether the car model may be shared here. Its author based it on a model from another site, so its full origin is not confirmed.

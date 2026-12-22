@@ -9,13 +9,14 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 const BASE = { gear: 'D', speed: 42, left: 0, right: 0, signal: '', night: false, note: '' }; // left and right: 0 clear, 1 close, 2 very close
 const SCREENS = [
   ['Driving, day', {}],
-  ['Night, car on your right', { speed: 68, right: 2, night: true }],
-  ['Signalling left, car there', { speed: 54, left: 2, signal: 'L' }],
+  ['Driving, night', { speed: 68, night: true }],
+  ['Signalling left', { speed: 54, signal: 'L' }],
   ['Slow parking, from above', { speed: 3, left: 1, right: 2 }],
   ['Parked', { gear: 'P', speed: 0 }],
-  ['Something close, side unknown', { speed: 54, note: 'close' }],
-  ['Blind spot data unavailable', { note: 'nodata' }],
 ];
+// Blind spots are left out of the first version. The red shadow beside the car on the road,
+// and the 'close' and 'nodata' notes below, stay in the code for when they come back.
+// The parking corners still use the same shadow.
 const st = { ...BASE };
 // What is on screen right now, easing towards st.
 const now = { v: 42, night: 0, road: 1, L: 0, R: 0, closeL: 0, closeR: 0, view: 'road', blink: 0, off: 0 };
@@ -158,7 +159,7 @@ function step(dt) {
 
 // Buttons: one per screen, plus a loop through all of them
 const NOTES = { close: ['Something close, check both sides', $('cl').querySelector('svg').outerHTML], nodata: ['Blind spot data unavailable', '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="13" cy="13" r="10"/><path d="M6 20 20 6"/></svg>'] };
-const HOLD = [5.5, 6, 6.5, 7.5, 6, 5.5, 5];
+const HOLD = [5.5, 6, 6.5, 7.5, 6];
 let screen = 0, playing = false, heldFor = 0;
 const go = i => { screen = i; heldFor = 0; Object.assign(st, BASE, SCREENS[i][1]); if (st.note) $('cm').innerHTML = NOTES[st.note][1] + '<span>' + NOTES[st.note][0] + '</span>'; sync(); };
 const buttons = SCREENS.map(([name], i) => { const b = document.createElement('button'); b.type = 'button'; b.id = 's' + i; b.textContent = name; b.onclick = () => { playing = false; go(i); }; return b; });

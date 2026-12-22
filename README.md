@@ -4,7 +4,7 @@ A simple 3D cockpit app for the BYD Sealion 6 DM-i. It is at the design stage: t
 
 ## Moving mockup
 
-`design/mockup` holds the mockup of all seven screens. Every value in it is a sample.
+`design/mockup` holds the mockup of all five screens. Every value in it is a sample.
 
 To run it, start a small web server in that folder:
 
