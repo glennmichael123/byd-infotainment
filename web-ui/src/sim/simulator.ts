@@ -1,5 +1,5 @@
 import { onCommand, receive } from '../car/stores.ts';
-import type { CarState, Corner, Gear, Music, Near, Signal, Tyre } from '../car/state.ts';
+import type { CarState, Corner, Gear, Headlights, Music, Near, Signal, Tyre } from '../car/state.ts';
 import type { cost } from '../scene/status.ts';
 import { createStore } from '../store.ts';
 
@@ -11,6 +11,8 @@ export interface SimCar {
   night: boolean | null;
   brake: boolean | null;
   signal: Signal | null;
+  headlights: Headlights | null;
+  belt: boolean | null;
   parking: Record<Corner, Near> | null;
   locked: Record<Corner, boolean | null> | null;
   windowsOpen: Record<Corner, boolean | null> | null;
@@ -46,6 +48,8 @@ export const BASE: SimCar = {
   night: false,
   brake: false,
   signal: 'off',
+  headlights: 'off',
+  belt: true,
   parking: CLEAR,
   locked: LOCKS.locked,
   windowsOpen: WINDOWS.closed,
@@ -61,13 +65,13 @@ export const BASE: SimCar = {
 /** One for each screen in the mockup. Anything not listed is known and clear. */
 export const PRESETS = {
   'driving-day': { label: 'Driving, day', car: {} },
-  'driving-night': { label: 'Driving, night', car: { speedKmh: 68, night: true } },
+  'driving-night': { label: 'Driving, night', car: { speedKmh: 68, night: true, headlights: 'low' } },
   'signalling-left': { label: 'Signalling left', car: { speedKmh: 54, signal: 'left' } },
   'slow-parking': {
     label: 'Slow parking, from above',
     car: { speedKmh: 3, parking: { ...CLEAR, frontLeft: 'close', frontRight: 'veryClose' } },
   },
-  parked: { label: 'Parked', car: { gear: 'P', speedKmh: 0, locked: LOCKS.unlocked } },
+  parked: { label: 'Parked', car: { gear: 'P', speedKmh: 0, locked: LOCKS.unlocked, belt: false } },
 } satisfies Record<string, { label: string; car: Partial<SimCar> }>;
 export type PresetName = keyof typeof PRESETS;
 export const PRESET_NAMES = Object.keys(PRESETS) as PresetName[];
@@ -77,6 +81,7 @@ export const preset = createStore<PresetName | null>(null);
 export const playing = createStore(false);
 
 export const GEARS: Gear[] = ['P', 'R', 'N', 'D'];
+export const HEADLIGHTS: Headlights[] = ['off', 'parking', 'low', 'high'];
 export type Pedal = 'brake' | 'accelerator';
 /** The pedal held down right now. */
 export const foot = createStore<Pedal | null>(null);
@@ -118,6 +123,8 @@ function sendAll(now: number) {
     fuelRangeKm: read(s.fuelRangeKm),
     tyresPsi: read(s.tyresPsi),
     signal: read(s.signal),
+    headlights: read(s.headlights),
+    belt: read(s.belt),
     parking: read(s.parking),
     locked: read(s.locked),
     windowsOpen: read(s.windowsOpen),
@@ -247,6 +254,16 @@ function signalByKey(e: KeyboardEvent) {
   change({ signal: sim.get().signal === side ? 'off' : side });
 }
 
+/** H goes to the next headlight setting. B fastens or unfastens the belt. */
+function lightsAndBeltByKey(e: KeyboardEvent) {
+  if (e.repeat || typing(e)) return;
+  const { headlights, belt } = sim.get();
+  const key = e.key.toLowerCase();
+  if (key === 'h')
+    change({ headlights: HEADLIGHTS[(HEADLIGHTS.indexOf(headlights ?? 'high') + 1) % HEADLIGHTS.length]! });
+  else if (key === 'b') change({ belt: !belt });
+}
+
 /** Tapping the padlock locks or unlocks the made-up car. In the real app a tap does nothing. */
 function tapPadlock(e: Event) {
   if (!(e.target instanceof Element) || !e.target.closest('[data-testid="padlock"]')) return;
@@ -283,11 +300,13 @@ export function startSimulator() {
   }, TICK_MS);
   document.addEventListener('click', tapPadlock);
   document.addEventListener('keydown', signalByKey);
+  document.addEventListener('keydown', lightsAndBeltByKey);
   const stopPedalKeys = listenForPedalKeys();
   return () => {
     clearInterval(timer);
     stopPedalKeys();
     document.removeEventListener('click', tapPadlock);
     document.removeEventListener('keydown', signalByKey);
+    document.removeEventListener('keydown', lightsAndBeltByKey);
   };
 }

@@ -9,6 +9,7 @@ export type Reading<T> = {
 export type Near = 'clear' | 'close' | 'veryClose' | 'unknown';
 export type Gear = 'P' | 'R' | 'N' | 'D';
 export type Signal = 'off' | 'left' | 'right' | 'hazard';
+export type Headlights = 'off' | 'parking' | 'low' | 'high';
 export type Corner = 'frontLeft' | 'frontRight' | 'rearLeft' | 'rearRight';
 /** The glass that can light up: a door's window, or the rear glass for the boot. */
 export type Glass = Corner | 'boot';
@@ -30,6 +31,9 @@ export interface CarState {
   fuelRangeKm: Reading<number>;
   tyresPsi: Reading<Record<Tyre, number | null>>;
   signal: Reading<Signal>;
+  headlights: Reading<Headlights>;
+  /** true = the driver's belt is fastened. */
+  belt: Reading<boolean>;
   parking: Reading<Record<Corner, Near>>;
   /** Each door: true = locked, false = unlocked, null = the car doesn't say. */
   locked: Reading<Record<Corner, boolean | null>>;
@@ -51,6 +55,8 @@ export const UNKNOWN_CAR: CarState = {
   fuelRangeKm: null,
   tyresPsi: null,
   signal: null,
+  headlights: null,
+  belt: null,
   parking: null,
   locked: null,
   windowsOpen: null,

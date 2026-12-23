@@ -34,6 +34,7 @@ for (const [width, height] of SIZES) {
         parking: { frontLeft: 'veryClose', frontRight: 'veryClose', rearLeft: 'veryClose', rearRight: 'unknown' },
         speedKmh: screen === 'driving-day' ? 110 : 2,
         brake: true,
+        belt: null,
       });
       // The widest it gets: both distances showing.
       await page.getByTestId('battery').click();
@@ -147,6 +148,21 @@ test('the gear strip shows below 15 km/h, and follows the gear', async ({ page }
   expect(tops.map((top) => Math.round(top - tops[0]!))).toEqual([0, -124, 0, 144]);
   await set({ speedKmh: 20 });
   await expect(strip).toBeHidden();
+});
+
+test('the headlights and the belt, and unknown is never shown as fine', async ({ page }) => {
+  await open(page, 'parked');
+  const set = (car: object) => page.evaluate((c) => window.simulator!.change(c, true), car);
+  const lights = page.getByTestId('headlights');
+  const belt = page.getByTestId('belt');
+  await expect(belt).toHaveAccessibleName("Driver's belt not fastened");
+  await expect(lights).toHaveAccessibleName('Headlights off');
+  await set({ headlights: 'high', belt: true });
+  await expect(lights).toHaveAccessibleName('High beam on');
+  await expect(belt).toHaveCount(0);
+  await set({ headlights: null, belt: null });
+  await expect(lights).toHaveText('?');
+  await expect(belt).toHaveText('?');
 });
 
 test('parking messages, day and night', async ({ page }) => {

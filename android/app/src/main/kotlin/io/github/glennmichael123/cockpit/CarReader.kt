@@ -56,6 +56,8 @@ class CarReader(context: Context, private val onDrive: () -> Unit, private val s
         keep("speedKmh") { number(0.0..300.0, SPEED, "getCurrentSpeed") }
         keep("brake") { number(0.0..100.0, SPEED, "getBrakeDeepness")?.let { it > 0 } }
         keep("signal", ::signal)
+        keep("headlights", ::headlights)
+        keep("belt", ::belt)
         keep("parking", ::parking)
         keep("locked", ::locked)
         keep("night") { night }
@@ -124,6 +126,27 @@ class CarReader(context: Context, private val onDrive: () -> Unit, private val s
         else -> null
     }
 
+    /** 1 is the parking lights, 2 low beam and 3 high beam. Each is 1 when on and 0 when off. Off only if all three say so. */
+    private fun headlights(): String? {
+        val (parking, low, high) = (1..3).map { code(LIGHT, "getLightStatus", it) }
+        return when {
+            high == 1 -> "high"
+            high != 0 -> null
+            low == 1 -> "low"
+            low != 0 -> null
+            parking == 1 -> "parking"
+            parking == 0 -> "off"
+            else -> null
+        }
+    }
+
+    /** Area 1 is the driver. BYD's names say 1 is fastened and 0 is not. Anything else is unknown, never fastened. */
+    private fun belt(): Boolean? = when (code(BELT, "getSafetyBeltStatus", 1)) {
+        1 -> true
+        0 -> false
+        else -> null
+    }
+
     private fun parking() = JSONObject().apply {
         CORNERS.forEach { (corner, area) ->
             val near = when (code(RADAR, "getRadarProbeState", area)) {
@@ -187,6 +210,7 @@ class CarReader(context: Context, private val onDrive: () -> Unit, private val s
         const val GEARBOX = "gearbox.BYDAutoGearboxDevice"
         const val STATISTIC = "statistic.BYDAutoStatisticDevice"
         const val LIGHT = "light.BYDAutoLightDevice"
+        const val BELT = "safetybelt.BYDAutoSafetyBeltDevice"
         const val RADAR = "radar.BYDAutoRadarDevice"
         const val BODYWORK = "bodywork.BYDAutoBodyworkDevice"
         const val DOOR_LOCK = "doorlock.BYDAutoDoorLockDevice"

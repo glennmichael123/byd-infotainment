@@ -63,15 +63,54 @@
   background: var(--signal);
 }
 
+/* Under the speed, one below the other. */
+.telltales {
+  position: absolute;
+  left: 34px;
+  top: 316px;
+  font-size: 26px;
+  color: var(--muted);
+}
+
+.telltales div {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  margin-bottom: 16px;
+}
+
+.telltales svg {
+  margin-right: 8px;
+}
+
+.light-off {
+  opacity: 0.55;
+}
+
+.light-parking,
+.light-low {
+  color: var(--signal);
+}
+
+.light-high {
+  color: var(--accent);
+}
+
+.unfastened {
+  color: var(--danger);
+}
+
 /* They move over for the gear strip, at the same pace. */
 .effort,
 .prompt,
-.speed {
+.speed,
+.telltales {
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .withStrip .prompt,
-.withStrip .speed {
+.withStrip .speed,
+.withStrip .telltales {
   transform: translateX(104px);
 }
 
@@ -364,7 +403,8 @@
   .prompt,
   .pedalOn,
   .pedalOff,
-  .speed {
+  .speed,
+  .telltales {
     transition: none;
   }
 
@@ -392,4 +432,16 @@
 .narrow .wheel {
   width: 120px;
   margin-left: 20px;
+}
+
+/* Beside P R N D here, clear of the parking messages. */
+.narrow .telltales {
+  left: 212px;
+  top: 35px;
+  display: flex;
+  transform: none;
+}
+
+.narrow .telltales div {
+  margin: 0 16px 0 0;
 }

@@ -7,6 +7,7 @@ import {
   change,
   choose,
   GEARS,
+  HEADLIGHTS,
   LOCKS,
   playing,
   PRESET_NAMES,
@@ -207,6 +208,18 @@ export default function SimulatorPanel() {
               onChange={(v) => change({ bootOpen: v === null ? null : v === 'open' })}
             />
             <Choice label="Signal" value={s.signal} options={SIGNALS} onChange={(signal) => change({ signal })} />
+            <Choice
+              label="Headlights"
+              value={s.headlights}
+              options={HEADLIGHTS}
+              onChange={(headlights) => change({ headlights })}
+            />
+            <Choice
+              label="Driver's belt"
+              value={s.belt === null ? null : s.belt ? 'fastened' : 'not fastened'}
+              options={['fastened', 'not fastened']}
+              onChange={(v) => change({ belt: v === null ? null : v === 'fastened' })}
+            />
             <Choice
               label="Music"
               value={music ?? 'playing'}

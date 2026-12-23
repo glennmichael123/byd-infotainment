@@ -76,6 +76,28 @@ export const ArrowIcon = ({ side }: { side: 'left' | 'right' }) => (
   </svg>
 );
 
+const LAMP = 'M12.5 5.500h1.500a6.5 6.5 0 0 1 0 13h-1.500c1.3-4 1.3-9 0-13z';
+/** Low beam points down and high beam straight ahead. Parking lights are two small lamps, back to back. */
+export const HeadlightIcon = ({ shape }: { shape: 'parking' | 'low' | 'high' }) => (
+  <Line size={48}>
+    {shape === 'parking' ? (
+      <path d="M9.5 8v8a4 4 0 0 1 0-8zM14.5 8v8a4 4 0 0 0 0-8zM3.3 12H1.500M4.3 8.2 2.8 7.200M4.3 15.800l-1.5 1M20.7 12h1.800M19.7 8.200l1.5-1M19.7 15.800l1.5 1" />
+    ) : (
+      <path
+        d={`${LAMP}${shape === 'low' ? 'M9.8 6.3 2.5 8.300M10.3 10 2.5 12.100M10.3 13.800l-7.8 2.100M9.8 17.600l-7.3 2' : 'M9.8 6.500H2.500M10.3 10.200H2.500M10.3 13.800H2.500M9.8 17.500H2.5'}`}
+      />
+    )}
+  </Line>
+);
+/** Someone with a belt across. */
+export const BeltIcon = () => (
+  <svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="12" cy="5" r="2.9" />
+    <path d="M6 20c0-6.7 1.5-11 6-11s6 4.3 6 11z" />
+    <path d="M7.2 9.5 17.5 20.5" fill="none" stroke="var(--background)" strokeWidth="1.8" />
+    <path d="M2.5 17.500h2M19.5 17.500h2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
 /** Solid, like Tesla's: the empty part is a lighter gray and there is no outline. */
 export const BatteryIcon = ({ percent }: { percent: number }) => (
   <svg aria-hidden="true" width="54" height="22" viewBox="0 0 54 22" fill="currentColor">

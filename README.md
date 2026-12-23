@@ -39,6 +39,7 @@ The keyboard drives a made-up car. This is only there while developing.
 - Once the car has stopped, the brake stays down until you tap it or press the accelerator. Slide the small car on the gear strip up for R, down for D, or to the middle for P. A tap in the middle swaps P and N. In the car the strip can't be touched.
 - The made-up doors lock at 20 km/h and unlock in P. The padlock above the car shows only in P: tap it to see it snap shut and go away, and tap the same place to unlock.
 - Press **J** to signal left and **L** to signal right. The same key again turns it off.
+- Press **H** for the next headlight setting: off, parking lights, low beam and high beam. Press **B** to fasten or unfasten the driver's belt.
 - Press **C** on the keyboard for everything else, and again to hide it. Pick one of the five screens, or **Play all**. `?screen=parked` in the address opens one directly.
 - Those controls also change every value, or make it unknown, and show what the drawing costs.
 

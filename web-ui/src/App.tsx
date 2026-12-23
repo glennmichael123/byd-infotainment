@@ -5,6 +5,7 @@ import { GearStrip } from './ui/GearStrip.tsx';
 import { Arrows, Messages } from './ui/Messages.tsx';
 import { EffortLine, Gear, Openings, Speed } from './ui/TopLeft.tsx';
 import { Battery } from './ui/Battery.tsx';
+import { Telltales } from './ui/Telltales.tsx';
 import { Padlock } from './ui/Padlock.tsx';
 import ui from './ui/ui.module.css';
 import { useFit } from './ui/useFit.ts';
@@ -57,6 +58,7 @@ export function App() {
           <Gear />
           <EffortLine />
           <Speed />
+          <Telltales />
           <Openings />
           <GearStrip />
           <Padlock narrow={area.narrow} />

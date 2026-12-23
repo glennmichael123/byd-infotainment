@@ -44,6 +44,8 @@ function carState(v: Fields, now: number): CarState {
     fuelRangeKm: reading(v.fuelRangeKm, now, km),
     tyresPsi: reading(v.tyresPsi, now, each<'fl' | 'fr' | 'rl' | 'rr', number | null>(TYRES, psi, null)),
     signal: reading(v.signal, now, oneOf('off', 'left', 'right', 'hazard')),
+    headlights: reading(v.headlights, now, oneOf('off', 'parking', 'low', 'high')),
+    belt: reading(v.belt, now, bool),
     parking: reading(v.parking, now, each(CORNERS, oneOf('clear', 'close', 'veryClose', 'unknown'), 'unknown')),
     locked: reading(v.locked, now, each<Corner, boolean | null>(CORNERS, bool, null)),
     windowsOpen: reading(v.windowsOpen, now, each<Corner, boolean | null>(CORNERS, bool, null)),
